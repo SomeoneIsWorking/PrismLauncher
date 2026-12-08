@@ -50,6 +50,7 @@ def parse_args() -> argparse.Namespace:
         "its own log shows what arrived",
     )
     parser.add_argument("--data", type=Path, help="Prism data folder for the run (passed as --dir); default: Prism's own")
+    parser.add_argument("--launch", metavar="INSTANCE_ID", help="Passed to Prism as --launch: open on this instance and play it")
     parser.add_argument("--frames", type=Path, help="Folder Prism writes its frames to; must not exist yet (not with --attach)")
     parser.add_argument(
         "--press",
@@ -108,8 +109,16 @@ def scope_active(scope: str) -> bool:
     return subprocess.run(["systemctl", "--user", "is-active", "--quiet", scope], check=False).returncode == 0
 
 
+def group_alive(group: int) -> bool:
+    try:
+        os.killpg(group, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
 def stop(prism: subprocess.Popen, scope: str | None) -> None:
-    """SIGTERM, then SIGKILL after the 5 s Painted Wall's Close game allows; reports which one ended it."""
+    """SIGTERM to Prism and everything it started, then SIGKILL after the 5 s Painted Wall's Close game allows."""
     started = time.monotonic()
     if scope:
         subprocess.run(["systemctl", "--user", "kill", "--signal=SIGTERM", scope], check=False)
@@ -117,12 +126,15 @@ def stop(prism: subprocess.Popen, scope: str | None) -> None:
             time.sleep(0.05)
         stopped = not scope_active(scope)
     else:
-        prism.send_signal(signal.SIGTERM)
+        # Prism leads its own process group, so a game it started is stopped with it.
+        os.killpg(prism.pid, signal.SIGTERM)
         try:
             prism.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
-        stopped = prism.poll() is not None
+        while group_alive(prism.pid) and time.monotonic() - started < 5:
+            time.sleep(0.05)
+        stopped = not group_alive(prism.pid)
     if stopped:
         print(f"Prism stopped on SIGTERM after {time.monotonic() - started:.2f} s")
     else:
@@ -130,7 +142,7 @@ def stop(prism: subprocess.Popen, scope: str | None) -> None:
         if scope:
             subprocess.run(["systemctl", "--user", "kill", "--signal=SIGKILL", scope], check=False)
         else:
-            prism.kill()
+            os.killpg(prism.pid, signal.SIGKILL)
     prism.wait()
 
 
@@ -176,6 +188,8 @@ def main() -> int:
     ready = threading.Event()
     with log_path.open("w", encoding="utf-8") as log:
         prism_arguments = [*data_arguments, "--gamepad-frames", str(args.frames)]
+        if args.launch:
+            prism_arguments += ["--launch", args.launch]
         scope = None
         if args.flatpak:
             id_read, id_write = os.pipe()
@@ -195,6 +209,7 @@ def main() -> int:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
+                start_new_session=True,
             )
 
         def pump() -> None:
@@ -221,7 +236,7 @@ def main() -> int:
                 time.sleep(args.gap)
             time.sleep(args.keep_running)
         finally:
-            if prism.poll() is None:
+            if prism.poll() is None or (scope is None and group_alive(prism.pid)):
                 stop(prism, scope)
             reader.join(timeout=5)
             pad.close()

@@ -91,6 +91,7 @@ class InstanceService;
 
 namespace Gamepad {
 class Input;
+class ToolRun;
 class Window;
 }  // namespace Gamepad
 
@@ -244,6 +245,8 @@ class Application : public QApplication {
     bool handleDataMigration(const QString& currentData, const QString& oldData, const QString& name, const QString& configFile) const;
     bool createSetupWizard();
     void performMainStartupAction();
+    // Answers a peer request (--list-instances from a second process); empty for plain messages.
+    QByteArray answerPeer(const QByteArray& message) const;
 
     // sets the fatal error message and m_status to Failed.
     void showFatalErrorMessage(const QString& title, const QString& content);
@@ -313,6 +316,7 @@ class Application : public QApplication {
     // controller interface, if any
     Gamepad::Window* m_gamepadWindow = nullptr;
     std::unique_ptr<Gamepad::Input> m_gamepadInput;
+    std::unique_ptr<Gamepad::ToolRun> m_gamepadToolRun;
 
     // peer launcher instance connector - used to implement single instance launcher and signalling
     LocalPeer* m_peerInstance = nullptr;
@@ -333,6 +337,7 @@ class Application : public QApplication {
     QString m_instanceIdToShowWindowOf;
     bool m_showMainWindow = false;
     bool m_gamepad = false;
+    bool m_listInstances = false;
     QString m_gamepadFramesDir;
     std::unique_ptr<QFile> logFile;
     std::unique_ptr<LogModel> logModel;

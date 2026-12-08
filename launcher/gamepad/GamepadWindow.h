@@ -23,14 +23,21 @@ class Window final : public QWidget {
     Q_OBJECT
 
    public:
-    // framesDir set: a tool run. The window stays unmapped and writes each settled frame there as a PNG.
-    explicit Window(QString framesDir, QWidget* parent = nullptr);
+    // A tool run (Gamepad::ToolRun) moves the shelf without animation, so every settled frame is final.
+    explicit Window(bool toolRun, QWidget* parent = nullptr);
+
+    // Shows the window over the whole screen and brings it to the front.
+    void present();
 
     // Reports a launch that ended, for the error card. Called by the application's launch owner.
     void launchFinished(BaseInstance* instance, Task::State state, const QString& reason);
+    // Moves the shelf to this instance, for a launch requested on the command line.
+    void selectInstance(const QString& id);
 
    signals:
     void isClosing();
+    // Something the player sees changed; what names it for tool-run frames.
+    void settled(const QString& what);
 
    protected:
     void paintEvent(QPaintEvent* event) override;
@@ -60,7 +67,6 @@ class Window final : public QWidget {
                   std::function<void(int)> pick = {});
     void popCard();
     void changed(const QString& what);
-    void writeFrame(const QString& what);
     BaseInstance* selectedInstance() const;
     BaseInstance* runningInstance() const;
     double unit() const;
@@ -72,8 +78,6 @@ class Window final : public QWidget {
     void paintHints(QPainter& painter);
     void paintCard(QPainter& painter, const Card& card);
 
-    QString m_framesDir;
-    int m_frameIndex = 0;
     QStringList m_ids;
     int m_selected = 0;
     QString m_selectedDescription;

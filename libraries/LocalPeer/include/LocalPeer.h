@@ -39,11 +39,15 @@
 ****************************************************************************/
 
 #pragma once
+#include <QByteArray>
 #include <QObject>
 #include <QString>
+#include <functional>
 #include <memory>
+#include <optional>
 
 class QLocalServer;
+class QLocalSocket;
 class LockedFile;
 
 class ApplicationId {
@@ -74,6 +78,10 @@ class LocalPeer : public QObject {
     ~LocalPeer();
     bool isClient();
     bool sendMessage(const QByteArray& message, int timeout);
+    // Sends a message the running copy answers with data; nothing when it gave no answer in time.
+    std::optional<QByteArray> request(const QByteArray& message, int timeout);
+    // Answers requests in the running copy. An empty answer acknowledges the message and emits messageReceived.
+    void setAnswerer(std::function<QByteArray(const QByteArray&)> answerer);
     ApplicationId applicationId() const;
 
    Q_SIGNALS:
@@ -82,9 +90,13 @@ class LocalPeer : public QObject {
    protected Q_SLOTS:
     void receiveConnection();
 
+   private:
+    bool connectAndWrite(QLocalSocket& socket, const QByteArray& message, int timeout);
+
    protected:
     ApplicationId id;
     QString socketName;
     std::unique_ptr<QLocalServer> server;
     std::unique_ptr<LockedFile> lockFile;
+    std::function<QByteArray(const QByteArray&)> answerer;
 };
