@@ -10,12 +10,11 @@
 
 #include <QCloseEvent>
 #include <QDebug>
-#include <QDir>
 #include <QKeyEvent>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
-#include <QTimer>
+#include <QScreen>
 
 #include <algorithm>
 #include <cmath>
@@ -33,8 +32,6 @@ constexpr double g_tileGap = 30.0;
 constexpr double g_shelfTop = 150.0;
 constexpr double g_sideMargin = 90.0;
 constexpr int g_scrollMs = 160;
-constexpr int g_toolWidth = 1280;
-constexpr int g_toolHeight = 800;
 
 const QColor g_backgroundTop(0x17, 0x1a, 0x22);
 const QColor g_backgroundBottom(0x22, 0x28, 0x36);
@@ -58,14 +55,14 @@ QFont fontOf(double pixels, bool bold)
 
 }  // namespace
 
-Window::Window(QString framesDir, QWidget* parent) : QWidget(parent), m_framesDir(std::move(framesDir))
+Window::Window(bool toolRun, QWidget* parent) : QWidget(parent)
 {
     setWindowTitle(tr("Prism Launcher"));
     setWindowIcon(APPLICATION->logo());
     setFocusPolicy(Qt::StrongFocus);
     setAttribute(Qt::WA_DeleteOnClose);
 
-    m_scrollAnimation.setDuration(m_framesDir.isEmpty() ? g_scrollMs : 0);
+    m_scrollAnimation.setDuration(toolRun ? 0 : g_scrollMs);
     m_scrollAnimation.setEasingCurve(QEasingCurve::OutCubic);
     connect(&m_scrollAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
         m_scroll = value.toDouble();
@@ -79,16 +76,6 @@ Window::Window(QString framesDir, QWidget* parent) : QWidget(parent), m_framesDi
     connect(instances, &QAbstractItemModel::dataChanged, this, [this] { changed(QStringLiteral("instance data")); });
     connect(APPLICATION->accounts(), &AccountList::defaultAccountChanged, this, [this] { changed(QStringLiteral("account")); });
     rebuild();
-
-    if (m_framesDir.isEmpty()) {
-        showFullScreen();
-        activateWindow();
-        return;
-    }
-    QDir().mkpath(m_framesDir);
-    resize(g_toolWidth, g_toolHeight);
-    ensurePolished();
-    changed(QStringLiteral("opened"));
 }
 
 void Window::rebuild()
@@ -129,7 +116,7 @@ void Window::watchInstances()
     for (const QString& id : m_ids) {
         const BaseInstance* instance = instances->getInstanceById(id);
         m_instanceConnections.push_back(connect(instance, &BaseInstance::runningStatusChanged, this, [this, instance](bool running) {
-            if (!running && m_framesDir.isEmpty()) {
+            if (!running) {
                 raise();
                 activateWindow();
             }
@@ -264,6 +251,25 @@ void Window::activateSelected()
     changed(QStringLiteral("launch %1").arg(instance->name()));
 }
 
+void Window::present()
+{
+    // Gamescope, which hosts Painted Wall's games, ignores a full-screen request: no frame and the screen's size cover it.
+    setWindowFlag(Qt::FramelessWindowHint);
+    setGeometry(screen()->geometry());
+    showFullScreen();
+    activateWindow();
+}
+
+void Window::selectInstance(const QString& id)
+{
+    const auto index = m_ids.indexOf(id);
+    if (index < 0) {
+        return;
+    }
+    select(static_cast<int>(index));
+    changed(QStringLiteral("selected %1").arg(id));
+}
+
 void Window::launchFinished(BaseInstance* instance, Task::State state, const QString& reason)
 {
     if (state == Task::State::Succeeded || state == Task::State::AbortedByUser) {
@@ -336,18 +342,7 @@ void Window::popCard()
 void Window::changed(const QString& what)
 {
     update();
-    if (m_framesDir.isEmpty()) {
-        return;
-    }
-    // Written once the event that caused it has finished, so the frame shows the settled state.
-    QTimer::singleShot(0, this, [this, what] { writeFrame(what); });
-}
-
-void Window::writeFrame(const QString& what)
-{
-    const QString path = QDir(m_framesDir).filePath(QStringLiteral("frame-%1.png").arg(m_frameIndex++, 4, 10, QLatin1Char('0')));
-    const bool written = grab().save(path);
-    qInfo().noquote() << "Gamepad: frame" << path << (written ? "written" : "NOT written") << "after" << what;
+    emit settled(what);
 }
 
 void Window::closeEvent(QCloseEvent* event)
