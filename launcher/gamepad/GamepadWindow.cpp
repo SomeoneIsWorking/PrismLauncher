@@ -4,16 +4,20 @@
 #include "Application.h"
 #include "BaseInstance.h"
 #include "InstanceList.h"
+#include "gamepad/GamepadDialogs.h"
+#include "gamepad/GamepadTheme.h"
 #include "icons/IconList.h"
 #include "minecraft/auth/AccountList.h"
 #include "tasks/Task.h"
 
 #include <QCloseEvent>
 #include <QDebug>
+#include <QGuiApplication>
 #include <QKeyEvent>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPixmap>
 #include <QScreen>
 
 #include <algorithm>
@@ -25,25 +29,26 @@ namespace Gamepad {
 
 namespace {
 
-// Layout in design units; one unit is 1/800 of the window height.
+// Layout in design units (Theme::unitsPerScreenHeight).
 constexpr double g_tileWidth = 210.0;
 constexpr double g_tileHeight = 250.0;
 constexpr double g_tileGap = 30.0;
 constexpr double g_shelfTop = 150.0;
 constexpr double g_sideMargin = 90.0;
 constexpr int g_scrollMs = 160;
+constexpr int g_spinnerTurnMs = 1000;
 
-const QColor g_backgroundTop(0x17, 0x1a, 0x22);
-const QColor g_backgroundBottom(0x22, 0x28, 0x36);
-const QColor g_tile(0x27, 0x2d, 0x3b);
-const QColor g_tileSelected(0x33, 0x3b, 0x4e);
-const QColor g_accent(0x7c, 0xc4, 0x5a);
-const QColor g_text(0xf2, 0xf4, 0xf8);
-const QColor g_textDim(0xa4, 0xab, 0xbb);
-const QColor g_buttonA(0x4f, 0xb0, 0x4a);
-const QColor g_buttonB(0xd9, 0x4a, 0x4a);
-const QColor g_buttonMenu(0x6b, 0x73, 0x86);
-const QColor g_running(0x3d, 0x9b, 0xe9);
+const QColor g_backgroundTop(Theme::backgroundTop);
+const QColor g_backgroundBottom(Theme::backgroundBottom);
+const QColor g_tile(Theme::tile);
+const QColor g_tileSelected(Theme::tileSelected);
+const QColor g_accent(Theme::accent);
+const QColor g_text(Theme::text);
+const QColor g_textDim(Theme::textDim);
+const QColor g_buttonA(Theme::buttonA);
+const QColor g_buttonB(Theme::buttonB);
+const QColor g_buttonMenu(Theme::buttonMenu);
+const QColor g_running(Theme::running);
 
 QFont fontOf(double pixels, bool bold)
 {
@@ -55,12 +60,24 @@ QFont fontOf(double pixels, bool bold)
 
 }  // namespace
 
-Window::Window(bool toolRun, QWidget* parent) : QWidget(parent)
+Window::Window(bool toolRun, QWidget* parent) : QWidget(parent), m_toolRun(toolRun), m_dialogs(new Dialogs(this, toolRun))
 {
     setWindowTitle(tr("Prism Launcher"));
     setWindowIcon(APPLICATION->logo());
     setFocusPolicy(Qt::StrongFocus);
     setAttribute(Qt::WA_DeleteOnClose);
+
+    m_spinnerAnimation.setStartValue(0.0);
+    m_spinnerAnimation.setEndValue(360.0);
+    m_spinnerAnimation.setDuration(g_spinnerTurnMs);
+    m_spinnerAnimation.setLoopCount(-1);
+    connect(&m_spinnerAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+        m_spinnerAngle = value.toDouble();
+        update();
+    });
+    connect(qApp, &QGuiApplication::applicationStateChanged, this, &Window::applicationStateChanged);
+    connect(m_dialogs, &Dialogs::changed, this, &Window::changed);
+    connect(m_dialogs, &Dialogs::contentsChanged, this, qOverload<>(&Window::update));
 
     m_scrollAnimation.setDuration(toolRun ? 0 : g_scrollMs);
     m_scrollAnimation.setEasingCurve(QEasingCurve::OutCubic);
@@ -116,10 +133,13 @@ void Window::watchInstances()
     for (const QString& id : m_ids) {
         const BaseInstance* instance = instances->getInstanceById(id);
         m_instanceConnections.push_back(connect(instance, &BaseInstance::runningStatusChanged, this, [this, instance](bool running) {
-            if (!running) {
+            if (running) {
+                m_gameWindowShown = false;
+            } else {
                 raise();
                 activateWindow();
             }
+            updateSpinner();
             changed(running ? QStringLiteral("%1 running").arg(instance->name()) : QStringLiteral("%1 stopped").arg(instance->name()));
         }));
     }
@@ -162,9 +182,38 @@ BaseInstance* Window::runningInstance() const
     return nullptr;
 }
 
+bool Window::starting(const BaseInstance* instance) const
+{
+    return instance->isRunning() && !m_gameWindowShown;
+}
+
+void Window::applicationStateChanged(Qt::ApplicationState state)
+{
+    if (state == Qt::ApplicationActive || m_gameWindowShown || !runningInstance()) {
+        return;
+    }
+    qInfo() << "Gamepad: the game's window took focus";
+    m_gameWindowShown = true;
+    updateSpinner();
+    changed(QStringLiteral("game window shown"));
+}
+
+void Window::updateSpinner()
+{
+    const BaseInstance* running = runningInstance();
+    // A tool run draws the spinner still so its frames settle.
+    if (running && starting(running) && !m_toolRun) {
+        if (m_spinnerAnimation.state() != QAbstractAnimation::Running) {
+            m_spinnerAnimation.start();
+        }
+    } else {
+        m_spinnerAnimation.stop();
+    }
+}
+
 double Window::unit() const
 {
-    return height() / 800.0;
+    return height() / Theme::unitsPerScreenHeight;
 }
 
 double Window::scrollTarget() const
@@ -255,16 +304,6 @@ void Window::present()
     setGeometry(screen()->geometry());
     showFullScreen();
     activateWindow();
-}
-
-void Window::selectInstance(const QString& id)
-{
-    const auto index = m_ids.indexOf(id);
-    if (index < 0) {
-        return;
-    }
-    select(static_cast<int>(index));
-    changed(QStringLiteral("selected %1").arg(id));
 }
 
 void Window::launchFinished(BaseInstance* instance, Task::State state, const QString& reason)
@@ -364,6 +403,9 @@ void Window::paintEvent(QPaintEvent* /*event*/)
     for (const Card& card : m_cards) {
         paintCard(painter, card);
     }
+    if (QWidget* hosted = m_dialogs->top()) {
+        paintHosted(painter, *hosted);
+    }
     paintHints(painter);
 }
 
@@ -428,7 +470,18 @@ void Window::paintShelf(QPainter& painter)
         const QRectF nameRect(tile.left() + (14 * u), iconRect.bottom() + (16 * u), tile.width() - (28 * u), 56 * u);
         painter.drawText(nameRect, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, instance->name());
 
-        if (instance->isRunning()) {
+        if (starting(instance)) {
+            const QRectF badge(tile.left() + (14 * u), tile.top() + (14 * u), 118 * u, 30 * u);
+            QPainterPath pill;
+            pill.addRoundedRect(badge, 15 * u, 15 * u);
+            painter.fillPath(pill, g_running);
+            const QRectF ring(badge.left() + (9 * u), badge.top() + (7 * u), 16 * u, 16 * u);
+            painter.setPen(QPen(g_text, 3 * u, Qt::SolidLine, Qt::RoundCap));
+            // Qt angles are in 1/16 degree, counter-clockwise; minus turns the arc clockwise.
+            painter.drawArc(ring, static_cast<int>(-m_spinnerAngle * 16), 270 * 16);
+            painter.setFont(fontOf(16 * u, true));
+            painter.drawText(badge.adjusted(30 * u, 0, 0, 0), Qt::AlignCenter, tr("Starting"));
+        } else if (instance->isRunning()) {
             const QRectF badge(tile.left() + (14 * u), tile.top() + (14 * u), 96 * u, 30 * u);
             QPainterPath pill;
             pill.addRoundedRect(badge, 15 * u, 15 * u);
@@ -467,7 +520,7 @@ void Window::paintHints(QPainter& painter)
         QString label;
     };
     std::vector<Hint> hints;
-    if (!m_cards.empty()) {
+    if (!m_cards.empty() || m_dialogs->top()) {
         hints = {
             { .glyph = QStringLiteral("A"), .color = g_buttonA, .label = tr("Select") },
             { .glyph = QStringLiteral("B"), .color = g_buttonB, .label = tr("Back") },
@@ -504,6 +557,26 @@ void Window::paintHints(QPainter& painter)
         x -= 36 * u;
     }
     painter.setBrush(Qt::NoBrush);
+}
+
+void Window::paintHosted(QPainter& painter, QWidget& hosted)
+{
+    const double u = unit();
+    painter.fillRect(rect(), QColor(0, 0, 0, 150));
+    const QPixmap contents = hosted.grab();
+    const QSizeF size = contents.deviceIndependentSize();
+    const double pad = 32 * u;
+    const double titleHeight = hosted.windowTitle().isEmpty() ? 0.0 : 64 * u;
+    const QRectF box((width() - size.width()) / 2 - pad, (height() - size.height() - titleHeight) / 2 - pad, size.width() + (2 * pad),
+                     size.height() + titleHeight + (2 * pad));
+    QPainterPath shape;
+    shape.addRoundedRect(box, 20 * u, 20 * u);
+    painter.fillPath(shape, g_tile);
+    painter.setPen(g_text);
+    painter.setFont(fontOf(30 * u, true));
+    painter.drawText(QRectF(box.left() + pad, box.top() + (pad / 2), box.width() - (2 * pad), titleHeight),
+                     Qt::AlignLeft | Qt::AlignVCenter, hosted.windowTitle());
+    painter.drawPixmap(QPointF(box.left() + pad, box.top() + pad + titleHeight), contents);
 }
 
 void Window::paintCard(QPainter& painter, const Card& card)

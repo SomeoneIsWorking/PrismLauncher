@@ -62,7 +62,6 @@ static PProcessIdToSessionId pProcessIdToSessionId = 0;
 #include <QCryptographicHash>
 #include <chrono>
 #include <thread>
-#include <utility>
 
 static const char* ack = "ack";
 
@@ -151,8 +150,12 @@ bool LocalPeer::isClient()
     return false;
 }
 
-bool LocalPeer::connectAndWrite(QLocalSocket& socket, const QByteArray& message, int timeout)
+bool LocalPeer::sendMessage(const QByteArray& message, int timeout)
 {
+    if (!isClient())
+        return false;
+
+    QLocalSocket socket;
     bool connOk = false;
     int tries = 2;
     for (int i = 0; i < tries; i++) {
@@ -167,18 +170,11 @@ bool LocalPeer::connectAndWrite(QLocalSocket& socket, const QByteArray& message,
         return false;
     }
 
+    QByteArray uMsg(message);
     QDataStream ds(&socket);
-    ds.writeBytes(message.constData(), message.size());
-    return socket.waitForBytesWritten(timeout);
-}
 
-bool LocalPeer::sendMessage(const QByteArray& message, int timeout)
-{
-    if (!isClient())
-        return false;
-
-    QLocalSocket socket;
-    if (!connectAndWrite(socket, message, timeout)) {
+    ds.writeBytes(uMsg.constData(), uMsg.size());
+    if (!socket.waitForBytesWritten(timeout)) {
         return false;
     }
 
@@ -192,38 +188,6 @@ bool LocalPeer::sendMessage(const QByteArray& message, int timeout)
         return false;
     }
     return true;
-}
-
-std::optional<QByteArray> LocalPeer::request(const QByteArray& message, int timeout)
-{
-    if (!isClient()) {
-        return std::nullopt;
-    }
-    QLocalSocket socket;
-    if (!connectAndWrite(socket, message, timeout)) {
-        return std::nullopt;
-    }
-    while (socket.bytesAvailable() < static_cast<qint64>(sizeof(quint32))) {
-        if (!socket.waitForReadyRead(timeout)) {
-            return std::nullopt;
-        }
-    }
-    QDataStream ds(&socket);
-    quint32 size = 0;
-    ds >> size;
-    QByteArray answer;
-    while (answer.size() < static_cast<qsizetype>(size)) {
-        if (socket.bytesAvailable() == 0 && !socket.waitForReadyRead(timeout)) {
-            return std::nullopt;
-        }
-        answer += socket.read(static_cast<qint64>(size) - answer.size());
-    }
-    return answer;
-}
-
-void LocalPeer::setAnswerer(std::function<QByteArray(const QByteArray&)> answerer)
-{
-    this->answerer = std::move(answerer);
 }
 
 void LocalPeer::receiveConnection()
@@ -250,15 +214,6 @@ void LocalPeer::receiveConnection()
     } while (remaining && got >= 0 && socket->waitForReadyRead(2000));
     if (got < 0) {
         qWarning("QtLocalPeer: Message reception failed %s", socket->errorString().toLatin1().constData());
-        delete socket;
-        return;
-    }
-    const QByteArray answer = answerer ? answerer(uMsg) : QByteArray();
-    if (!answer.isEmpty()) {
-        QDataStream out(socket);
-        out.writeBytes(answer.constData(), answer.size());
-        socket->waitForBytesWritten(1000);
-        socket->waitForDisconnected(1000);
         delete socket;
         return;
     }

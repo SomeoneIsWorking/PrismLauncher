@@ -61,7 +61,6 @@ def parse_args() -> argparse.Namespace:
         "its own log shows what arrived",
     )
     parser.add_argument("--data", type=Path, help="Prism data folder for the run (passed as --dir); default: Prism's own")
-    parser.add_argument("--launch", metavar="INSTANCE_ID", help="Passed to Prism as --launch: open on this instance and play it")
     parser.add_argument("--frames", type=Path, help="Folder Prism writes its frames to; must not exist yet (not with --attach)")
     parser.add_argument(
         "--press",
@@ -80,7 +79,11 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def make_pad():
+# Painted Wall never grabs a device whose phys starts with this (Painted Wall 5432cda5).
+LEFT_ALONE_PHYS = "paintedwall/left-alone/prism-proof"
+
+
+def make_pad(left_alone: bool):
     from evdev import AbsInfo, UInput, ecodes
 
     stick = AbsInfo(value=0, min=-32768, max=32767, fuzz=16, flat=128, resolution=0)
@@ -101,7 +104,11 @@ def make_pad():
         ],
     }
     # An Xbox Series pad: Painted Wall's virtual pad is an Xbox 360 one, which games are told to read, and must stay unique.
-    pad = UInput(capabilities, name="Prism proof pad", vendor=0x045E, product=0x0B12, version=0x0110, bustype=ecodes.BUS_USB)
+    # A tool run reads the pad itself; attach and script runs reach Prism through Painted Wall, which must grab it.
+    phys = LEFT_ALONE_PHYS if left_alone else "py-evdev-uinput"
+    pad = UInput(
+        capabilities, name="Prism proof pad", vendor=0x045E, product=0x0B12, version=0x0110, bustype=ecodes.BUS_USB, phys=phys
+    )
     return pad, ecodes
 
 
@@ -152,7 +159,7 @@ def run_command(pad, ecodes, words: list[str]) -> None:
 
 
 def run_script(lines) -> int:
-    pad, ecodes = make_pad()
+    pad, ecodes = make_pad(left_alone=False)
     try:
         print("pad ready", flush=True)
         for line in lines:
@@ -212,7 +219,7 @@ def stop(prism: subprocess.Popen, scope: str | None) -> None:
 
 
 def attach(steps: list[str], gap: float) -> int:
-    pad, ecodes = make_pad()
+    pad, ecodes = make_pad(left_alone=False)
     try:
         # Long enough for SDL, or a pad guard in between, to pick up the new device.
         time.sleep(3.0)
@@ -255,12 +262,10 @@ def main() -> int:
     args.frames.mkdir(parents=True)
     log_path = args.log or args.frames / "prism.log"
 
-    pad, ecodes = make_pad()
+    pad, ecodes = make_pad(left_alone=True)
     ready = threading.Event()
     with log_path.open("w", encoding="utf-8") as log:
         prism_arguments = [*data_arguments, "--gamepad-frames", str(args.frames)]
-        if args.launch:
-            prism_arguments += ["--launch", args.launch]
         scope = None
         if args.flatpak:
             id_read, id_write = os.pipe()

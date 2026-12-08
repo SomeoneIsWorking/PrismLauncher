@@ -16,7 +16,10 @@ class BaseInstance;
 
 namespace Gamepad {
 
-// The controller interface: every instance on one shelf, most recently played first. A plays the selected instance,
+class Dialogs;
+
+// The controller interface: every instance on one shelf, most recently played first. Prism's other windows open over it
+// (Gamepad::Dialogs). A plays the selected instance,
 // B quits (or asks to kill the running game), Menu opens account switching and quit. While Minecraft runs the window stays
 // behind it and comes back to the front when the game exits.
 class Window final : public QWidget {
@@ -31,8 +34,6 @@ class Window final : public QWidget {
 
     // Reports a launch that ended, for the error card. Called by the application's launch owner.
     void launchFinished(BaseInstance* instance, Task::State state, const QString& reason);
-    // Moves the shelf to this instance, for a launch requested on the command line.
-    void selectInstance(const QString& id);
 
    signals:
     void isClosing();
@@ -69,6 +70,10 @@ class Window final : public QWidget {
     void changed(const QString& what);
     BaseInstance* selectedInstance() const;
     BaseInstance* runningInstance() const;
+    // Running, but its window has not taken focus from Prism yet.
+    bool starting(const BaseInstance* instance) const;
+    void applicationStateChanged(Qt::ApplicationState state);
+    void updateSpinner();
     double unit() const;
     double scrollTarget() const;
 
@@ -77,11 +82,17 @@ class Window final : public QWidget {
     void paintDetails(QPainter& painter);
     void paintHints(QPainter& painter);
     void paintCard(QPainter& painter, const Card& card);
+    void paintHosted(QPainter& painter, QWidget& hosted);
 
     QStringList m_ids;
     int m_selected = 0;
     double m_scroll = 0.0;
     QVariantAnimation m_scrollAnimation;
+    bool m_toolRun = false;
+    Dialogs* m_dialogs;
+    bool m_gameWindowShown = false;
+    double m_spinnerAngle = 0.0;
+    QVariantAnimation m_spinnerAnimation;
     std::vector<Card> m_cards;
     std::vector<QMetaObject::Connection> m_instanceConnections;
 };

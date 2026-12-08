@@ -13,8 +13,8 @@
 | LAN existing-instance update | Selects a stopped local target, stages a complete Prism archive through the importer, preserves local player data, and swaps the instance directory with rollback | `launcher/ui/pages/modplatform/LanPage.*`, `launcher/InstanceImportTask.*`, `launcher/lan/LanUpdate.*`, `launcher/InstanceList.*` | `LanPage::updateSelected`, `Lan::prepareInstanceUpdate`, `Lan::commitInstanceUpdate` |
 | Fork Flatpak updates | Selects and verifies fork release bundles, imports them into the local repository, and invokes the host Flatpak updater from Prism's existing update flow | `launcher/updater/prismupdater/FlatpakUpdate.*`, `launcher/updater/prismupdater/PrismUpdater.*`, `tools/setup_fork_flatpak.py` | `FlatpakUpdate::bundleProblem`, `FlatpakUpdate::installBundle` |
 | Controller interface | Full-screen instance shelf for `--gamepad`, SDL3 pad reading, pad-to-key routing into Prism's focused widget | `launcher/gamepad/*`, `Application::showGamepadWindow` | `Gamepad::Window`, `Gamepad::Input::poll` |
-| Controller tool runs | `--gamepad-frames`: keeps every Prism window unmapped, activates them as a window manager would, writes composed frames; driven by a uinput pad | `launcher/gamepad/GamepadToolRun.*`, `tools/gamepad_proof.py` | `Gamepad::ToolRun` |
-| Instance listing | `--list-instances` JSON for front ends; a running copy answers it over the single-instance socket | `launcher/listing/InstanceListing.*`, `Application::answerPeer`, `libraries/LocalPeer` | `InstanceListing::toJson`, `LocalPeer::request` |
+| Controller dialogs | In controller mode every other Prism window stays unmapped, is activated so pad keys reach it, and is drawn over the shelf in the shelf's style | `launcher/gamepad/GamepadDialogs.*`, `launcher/gamepad/GamepadTheme.h`, `Gamepad::Window::paintHosted` | `Gamepad::Dialogs` |
+| Controller tool runs | `--gamepad-frames`: keeps every Prism window unmapped and writes the shelf's settled frames, dialogs included; driven by a uinput pad | `launcher/gamepad/GamepadToolRun.*`, `tools/gamepad_proof.py` | `Gamepad::ToolRun` |
 | Native data migration | Copies the Flatpak launcher data to a native data root without overwriting either installation | `tools/migrate_flatpak_data.py` | `migrate` |
 | Fork release packaging | Builds and publishes AppImage, Flatpak, and macOS arm64 app artifacts from one tag | `.github/workflows/release.yml`, `.github/actions/package/{linux,macos}/action.yml` | `publish` job |
 
@@ -31,5 +31,3 @@
   does not own LAN lifecycle or protocol policy.
 - Controller input goes through `Gamepad::Input`, which turns pads into key presses; a window or
   dialog that needs the pad handles keys, never SDL directly.
-- A question one Prism process asks the copy that holds the data folder goes through
-  `LocalPeer::request` and `Application::answerPeer`; plain hand-offs stay `sendMessage`.
