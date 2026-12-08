@@ -25,6 +25,7 @@ is in `docs/codemap.md`.
 | S017 | A controller boots an instance from the controller interface, which returns when the game exits | verified | S016 | G004 |
 | S018 | The controller interface is installed on Fedora and the Ally and listed in Painted Wall | verified | S016 | G004 |
 | S019 | Front ends list the instances as JSON and open the controller interface on one to play it | verified | S016 | G004 |
+| S020 | From Painted Wall a controller plays in game and quits through the game's own menu back to the shelf | verified | S017,S018 | G004 |
 
 ## Comparison baseline
 
@@ -36,11 +37,11 @@ capabilities whose current evidence is tracked independently. S012 and S013
 add fork-specific maintenance and an optional native-package migration path.
 S014 tracks the fork's release packages across Linux and Apple Silicon macOS.
 S015 adds LAN updates for an existing instance in addition to creating a copy.
-S016-S019 add a full-screen controller interface, booted from Painted Wall.
+S016-S020 add a full-screen controller interface, booted and played from Painted Wall.
 
 ## Current focus
 
-S016-S019 — Controller interface through Painted Wall (plan 0006).
+none
 
 ## Capability details
 
@@ -267,9 +268,8 @@ Verified 2026-12-08 on the Ally, through Painted Wall. One A press on the shelf 
 "Minecraft" instance (1.21.7 with Fabric reached its render thread). When the game process ended
 without Prism (SIGTERM to Minecraft's Java only), the shelf came back in front with a "Minecraft
 stopped" card and took the pad again: A closed the card and Right moved the selection
-(`Gamepad: key Right to Gamepad::Window` in Prism's log). A clean quit from Minecraft's own menu was
-not driven: that instance's controller mod (Controllable) steers menus with a stick cursor, which
-the proof pad did not exercise.
+(`Gamepad: key Right to Gamepad::Window` in Prism's log). The clean quit from Minecraft's own menu
+is S020.
 
 ### S018 — Installed and listed in Painted Wall
 
@@ -289,3 +289,21 @@ the controller interface ran in Painted Wall, and reported `"running": true` for
 it was in game. Without a running Prism, the listing reads the data folder itself and leaves its
 logs alone. `--gamepad --launch Supermarket-pack` in a Fedora tool run opened the shelf on that
 instance and launched it. Painted Wall has not built its per-instance tiles on it yet.
+
+### S020 — Play in game from Painted Wall
+
+Verified 2026-12-08 on the Ally. Painted Wall's "Minecraft" tile ran `prismlauncher --gamepad
+--launch Minecraft`; A answered Prism's low-memory question (the instance allows 8 GiB of 11.6).
+In Minecraft 1.21.7 the instance's Controllable read Painted Wall's virtual pad: the stick moved its
+cursor through Singleplayer to "New World (1)", the right stick turned, the left stick walked from
+x -456, z 57 to x -467, z 48, and A jumped. Start opened the Game Menu, "Save and Quit to Title"
+saved the world, and Quit Game ended Java cleanly ("Stopping!"). The shelf came back in front with
+no card and Right moved it. B, Quit ended Prism, and Painted Wall logged "Minecraft finished" and
+returned home: Prism's own exit ends the tile, with no Close game.
+
+Controllable reads one controller, the first virtual pad (Painted Wall's player 1). A second pad
+needs "Create Link" on Controllable's Controller page. The proof pad presents as an Xbox Series
+pad (045e:0b12): with the virtual pad's own ids (045e:028e), the game's
+`SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT` let the grabbed proof pad through and Controllable
+picked it.
+

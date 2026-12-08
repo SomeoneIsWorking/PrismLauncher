@@ -1,7 +1,7 @@
 ---
 id: 0006
 title: Gamepad UI for booting and playing instances from Painted Wall
-status: in-progress
+status: done
 created: 2026-12-08
 ---
 
@@ -41,7 +41,8 @@ instance, boots it and plays, with no keyboard or mouse needed in Prism.
 - Prism's own launch dialogs are driven the same way: in the account choice the D-pad moves, A
   confirms and B cancels (then "Play demo?" takes B too); B on the download progress is Abort.
 - In-game controls come from the instance's own controller mod (Controlify, Controllable). Most of
-  the user's instances on both machines already carry one.
+  the user's instances on both machines already carry one. Controllable reads one controller, the
+  first of Painted Wall's virtual pads; a second pad is linked on its Controller page.
 - A build without SDL3 (the Ubuntu 24.04 AppImage CI has none) runs `--gamepad` with keyboard input
   only.
 - Tool runs (`Gamepad::ToolRun`): `--gamepad-frames <folder>` keeps every Prism window unmapped
@@ -84,5 +85,7 @@ Agreed with the `painted-wall` agent on 2026-12-08:
 - 2026-12-08: launch dialogs driven from the pad, the shelf returning after the game ends, full
   screen in Painted Wall (issue 0009) and phase 2 shown; Flatpak commit 60bb7635e6a5 installed on
   both machines (project-state S016-S019).
-- Open: playing in game from the pad through Painted Wall (each instance's own controller mod) has
-  not been shown, and Painted Wall has not yet built per-instance tiles on `--list-instances`.
+- 2026-12-08: in game from the pad through Painted Wall on the Ally: Painted Wall's per-instance
+  "Minecraft" tile (`--gamepad --launch Minecraft`) booted it, Controllable played and quit through
+  Minecraft's own menu, the shelf came back, and Prism's own quit ended the tile (project-state
+  S020). The shelf's details now follow the instance after a game (issue 0010).
