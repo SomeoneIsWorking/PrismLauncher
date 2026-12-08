@@ -1,7 +1,7 @@
 ---
 id: 0013
 title: Controller shelf shows a spinner while the game starts
-status: in-progress
+status: done
 created: 2026-12-08
 ---
 
@@ -18,9 +18,16 @@ Minecraft is still loading and has no window yet.
 
 ## Design
 
-From the play until the game's window appears, the selected tile shows a spinner in place of the
-"Running" badge.
+From the play until the game's window appears, the tile shows a turning arc and "Starting" in place
+of the "Running" badge. The game's window appearing is read as Prism's application losing focus
+(`QGuiApplication::applicationStateChanged`). That is the signal `Gamepad::Input` already uses to
+leave the pad to the game. Once it leaves, the badge reads "Running" until the game ends. The arc animates
+only during start-up; a tool run draws it still so its frames settle (`Gamepad::Window::updateSpinner`).
 
 ## Progress
 
 - Request recorded.
+- 2026-12-08 / 2026-12-09: built and shown on the Ally through Painted Wall (Flatpaks 15f10a09 and
+  578d09b6). Supermarket-pack's tile showed the turning "Starting" badge from A until Prism logged
+  "[quote removed]" 21 s later, when Minecraft's loading screen came up; a
+  "Kill Minecraft?" question in between left it turning.

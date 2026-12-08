@@ -49,7 +49,6 @@
 #include "gamepad/GamepadWindow.h"
 #include "java/JavaInstallList.h"
 #include "lan/LanInstanceService.h"
-#include "listing/InstanceListing.h"
 #include "net/PasteUpload.h"
 #include "tasks/Task.h"
 #include "tools/GenericProfiler.h"
@@ -327,7 +326,6 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
           { { "I", "import" }, "Import instance or resource from specified local path or URL", "url" },
           { "show", "Opens the window for the specified instance (by instance ID)", "show" },
           { "gamepad", "Show the full-screen controller interface instead of the main window" },
-          { "list-instances", "Print the instances as JSON (id, name, icon, iconKey, lastPlayed, running) and exit" },
           { "gamepad-frames",
             "Tool run of --gamepad: keep its window unmapped, read controllers without focus and write each frame to this folder",
             "folder" } });
@@ -353,7 +351,6 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     m_showMainWindow = parser.isSet("show-window");
     m_gamepadFramesDir = parser.value("gamepad-frames");
     m_gamepad = parser.isSet("gamepad") || !m_gamepadFramesDir.isEmpty();
-    m_listInstances = parser.isSet("list-instances");
     if (!m_gamepadFramesDir.isEmpty()) {
         // Before any window exists, so the setup wizard and every dialog stay off the screen too.
         m_gamepadToolRun = std::make_unique<Gamepad::ToolRun>(m_gamepadFramesDir);
@@ -467,22 +464,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         // FIXME: you can run the same binaries with multiple data dirs and they won't clash. This could cause issues for updates.
         m_peerInstance = new LocalPeer(this, appID);
         connect(m_peerInstance, &LocalPeer::messageReceived, this, &Application::messageReceived);
-        m_peerInstance->setAnswerer([this](const QByteArray& message) { return answerPeer(message); });
         if (m_peerInstance->isClient()) {
-            if (m_listInstances) {
-                // The running copy knows which instances are running.
-                ApplicationMessage list;
-                list.command = "list-instances";
-                const auto answer = m_peerInstance->request(list.serialize(), 2000);
-                if (!answer) {
-                    std::cerr << "The Prism Launcher running on this data folder did not answer" << std::endl;
-                    m_status = Application::Failed;
-                    return;
-                }
-                std::cout << answer->constData() << std::endl;
-                m_status = Application::Succeeded;
-                return;
-            }
             if (m_gamepad) {
                 // A handed-off request would end this process at once, and whoever started it would take the game as over.
                 std::cerr << "Prism Launcher is already open on this data folder; close it to use the controller mode" << std::endl;
@@ -535,9 +517,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         }
     }
 
-    logModel.reset(new LogModel(this));
-    // A listing leaves the log of the last real session alone.
-    if (!m_listInstances) {
+    // init the logger
+    {
         static const QString baseLogFile = BuildConfig.LAUNCHER_NAME + "-%0.log";
         static const QString logBase = FS::PathCombine("logs", baseLogFile);
         if (FS::ensureFolderPathExists("logs")) {  // if this did not fail
@@ -565,6 +546,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         }
         qInstallMessageHandler(appDebugOutput);
         qSetMessagePattern(defaultLogFormat);
+
+        logModel.reset(new LogModel(this));
 
         bool foundLoggingRules = false;
 
@@ -1016,11 +999,6 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         qInfo() << "Loading Instances...";
         m_instances->loadList();
         qInfo() << "<> Instances loaded.";
-        if (m_listInstances) {
-            std::cout << InstanceListing::toJson(*m_instances, *m_icons).constData() << std::endl;
-            m_status = Application::Succeeded;
-            return;
-        }
 
         m_lanInstanceService = std::make_unique<Lan::InstanceService>(m_instances.get(), m_dataPath, this);
         QString lanError;
@@ -1372,19 +1350,9 @@ void Application::setupWizardFinished(int status)
 void Application::performMainStartupAction()
 {
     m_status = Application::Initialized;
-    if (m_gamepad) {
-        // Shown first, so a launch (--launch) and its dialogs belong to the controller window.
-        showGamepadWindow();
-        qDebug() << "<> Controller interface shown.";
-    }
     if (!m_instanceIdToLaunch.isEmpty()) {
         auto inst = instances()->getInstanceById(m_instanceIdToLaunch);
-        if (!inst) {
-            qWarning() << "No instance" << m_instanceIdToLaunch << "to launch";
-        } else {
-            if (m_gamepadWindow) {
-                m_gamepadWindow->selectInstance(inst->id());
-            }
+        if (inst) {
             MinecraftTarget::Ptr targetToJoin = nullptr;
             MinecraftAccountPtr accountToUse = nullptr;
 
@@ -1421,7 +1389,10 @@ void Application::performMainStartupAction()
             return;
         }
     }
-    if (!m_gamepad && !m_mainWindow) {
+    if (m_gamepad) {
+        showGamepadWindow();
+        qDebug() << "<> Controller interface shown.";
+    } else if (!m_mainWindow) {
         // normal main window
         showMainWindow(false);
         qDebug() << "<> Main window shown.";
@@ -1463,16 +1434,6 @@ Application::~Application()
 {
     // Shut down logger by setting the logger function to nothing
     qInstallMessageHandler(nullptr);
-}
-
-QByteArray Application::answerPeer(const QByteArray& message) const
-{
-    ApplicationMessage received;
-    received.parse(message);
-    if (received.command != "list-instances" || !m_instances || !m_icons) {
-        return {};
-    }
-    return InstanceListing::toJson(*m_instances, *m_icons);
 }
 
 void Application::messageReceived(const QByteArray& message)

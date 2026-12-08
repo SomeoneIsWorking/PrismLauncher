@@ -847,12 +847,13 @@ SET(LAUNCHER_SOURCES
     gamepad/PadSource.h
     gamepad/GamepadInput.h
     gamepad/GamepadInput.cpp
+    gamepad/GamepadTheme.h
+    gamepad/GamepadDialogs.h
+    gamepad/GamepadDialogs.cpp
     gamepad/GamepadWindow.h
     gamepad/GamepadWindow.cpp
     gamepad/GamepadToolRun.h
     gamepad/GamepadToolRun.cpp
-    listing/InstanceListing.h
-    listing/InstanceListing.cpp
 
     # GUI - windows
     ui/GuiUtil.h

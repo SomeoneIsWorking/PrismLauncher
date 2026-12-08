@@ -37,7 +37,9 @@
 #include <QPoint>
 #include "ui_ProgressDialog.h"
 
+#include <QApplication>
 #include <QDebug>
+#include <QFontMetrics>
 #include <QKeyEvent>
 #include <limits>
 
@@ -107,7 +109,10 @@ void ProgressDialog::updateSize(bool recenterParent)
     if (ui->skipButton->isVisible())
         minHeight += ui->skipButton->height() + ui->verticalLayout->spacing();
     minHeight = std::max(minHeight, 60);
-    QSize minSize = QSize(480, minHeight);
+    // 480 fits the status line at the application font; a larger one (the controller interface's) needs more.
+    const QFontMetrics statusMetrics(ui->globalStatusLabel->font());
+    const int minWidth = 480 * std::max(1, statusMetrics.height()) / std::max(1, QFontMetrics(QApplication::font()).height());
+    QSize minSize = QSize(std::max(480, minWidth), minHeight);
 
     setMinimumSize(minSize);
     adjustSize();

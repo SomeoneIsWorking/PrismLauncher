@@ -245,8 +245,6 @@ class Application : public QApplication {
     bool handleDataMigration(const QString& currentData, const QString& oldData, const QString& name, const QString& configFile) const;
     bool createSetupWizard();
     void performMainStartupAction();
-    // Answers a peer request (--list-instances from a second process); empty for plain messages.
-    QByteArray answerPeer(const QByteArray& message) const;
 
     // sets the fatal error message and m_status to Failed.
     void showFatalErrorMessage(const QString& title, const QString& content);
@@ -337,7 +335,6 @@ class Application : public QApplication {
     QString m_instanceIdToShowWindowOf;
     bool m_showMainWindow = false;
     bool m_gamepad = false;
-    bool m_listInstances = false;
     QString m_gamepadFramesDir;
     std::unique_ptr<QFile> logFile;
     std::unique_ptr<LogModel> logModel;

@@ -6,7 +6,7 @@ symptom: Painted Wall launches the controller tile and the screen stays black; P
 state_items: [S016, S018]
 tags: [gamepad, painted-wall, wayland]
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Black screen from the controller tile
@@ -35,3 +35,7 @@ Prism draws correctly. The fault is in Painted Wall's stage capture, which shows
 after its stream connects, so any window that stops drawing before then stays black. Minecraft
 hides it because it draws every frame. Handed to Painted Wall, which owns the capture. A periodic
 repaint in Prism would be a bandaid and is not done.
+
+Painted Wall tracks the capture fix as its issue 268 (a9048947). A run on 2026-12-09 01:37 (Painted Wall
+7f9b1f80) showed the shelf, and the close logged "took 1502 frames from Gamescope, 0 of them marked
+corrupted and dropped".

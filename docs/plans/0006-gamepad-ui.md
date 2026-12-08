@@ -65,13 +65,8 @@ Agreed with the `painted-wall` agent on 2026-12-08:
   and ends at once, and Minecraft gets the same SIGTERM.
 - When a desktop Prism already holds the data folder, `--gamepad` exits 1 with a reason on stderr
   instead of handing off to it.
-- Phase 2: `--list-instances` prints `{"instances": [{"id", "name", "icon", "iconKey",
-  "lastPlayed", "running"[quote removed]"icon" is the icon file, or null for one built
-  into Prism; "lastPlayed" is milliseconds since the epoch, or null. While a Prism holds the data
-  folder, the listing comes from it (`LocalPeer::request`), so "running" is true for its running
-  instance; otherwise the listing process reads the folder itself and leaves the logs alone.
-  `--gamepad --launch <id>` opens the controller window on that instance and plays it; an unknown
-  id leaves the shelf open. Painted Wall builds its library source on that JSON.
+- Phase 2 (`--list-instances`, `--gamepad --launch <id>`) was built and later removed; see
+  Progress.
 
 ## Progress
 
@@ -92,5 +87,8 @@ Agreed with the `painted-wall` agent on 2026-12-08:
   a8f84fc62c08 (from ee00acc02) installed on both machines.
 - 2026-12-08, the user on Fedora (relayed by the fedora coordinator): "[quote removed]"
 . Painted Wall drops its per-instance tiles and keeps only
-  "Prism Launcher (Controller)". Those tiles used phase 2 (`--list-instances`, `--launch`). Asked
-  Painted Wall whether anything else uses them. If nothing does, phase 2 is removed from Prism.
+  "Prism Launcher (Controller)". Those tiles were phase 2's only user (Painted Wall 04d5eb09
+  calls neither flag), so `--list-instances`, the `--gamepad --launch` shelf selection, the
+  listing and `LocalPeer::request` were removed from Prism.
+- 2026-12-09: Prism's dialogs open inside the shelf in controller mode (issue 0011), the tile shows a
+  spinner while the game starts (plan 0013), and phase 2 is removed. Flatpak 578d09b6 installed on Fedora and the Ally.

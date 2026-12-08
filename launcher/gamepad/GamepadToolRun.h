@@ -6,17 +6,14 @@
 #include <QString>
 #include <QStringList>
 
-#include <vector>
-
 class QWidget;
 
 namespace Gamepad {
 
 class Window;
 
-// A tool run of the controller interface (--gamepad-frames). From startup on, every Prism window stays unmapped and is
-// activated the way a window manager would, and each settled frame is written to a folder as a PNG: the controller
-// window with any open dialog drawn over it where the player would see it.
+// A tool run of the controller interface (--gamepad-frames). From startup on, every Prism window stays unmapped, and each
+// settled frame of the controller window, with any dialog it hosts drawn over it, is written to a folder as a PNG.
 class ToolRun final : public QObject {
     Q_OBJECT
 
@@ -35,15 +32,11 @@ class ToolRun final : public QObject {
    private:
     void frameAfter(const QString& what);
     void writeFrame();
-    void activateTopmost();
 
     QString m_framesDir;
     QPointer<Window> m_window;
-    // Shown windows, oldest first; the last one still shown is the one a window manager would have activated.
-    std::vector<QPointer<QWidget>> m_shown;
     int m_frameIndex = 0;
     QStringList m_pending;
-    bool m_activationPending = false;
 };
 
 }  // namespace Gamepad

@@ -24,7 +24,6 @@ is in `docs/codemap.md`.
 | S016 | `--gamepad` shows a full-screen instance shelf driven by a controller, dialogs included | verified | S001 | G004 |
 | S017 | A controller boots an instance from the controller interface, which returns when the game exits | verified | S016 | G004 |
 | S018 | The controller interface is installed on Fedora and the Ally and listed in Painted Wall | verified | S016 | G004 |
-| S019 | Front ends list the instances as JSON and open the controller interface on one to play it | verified | S016 | G004 |
 | S020 | From Painted Wall a controller plays in game and quits through the game's own menu back to the shelf | verified | S017,S018 | G004 |
 
 ## Comparison baseline
@@ -262,6 +261,12 @@ window frame (issue 0009). Tool runs on Fedora (`gamepad_proof.py --prism`, fram
 second account in "Which account would you like to use?", B cancelled it and then "Play demo?", B
 aborted the download progress, and failed launches came back as a card that A closes.
 
+2026-12-09, Flatpak 578d09b6 on the Ally through Painted Wall: Prism's dialogs open on the shelf, in
+its style and at native size, instead of as stretched desktop windows (`Gamepad::Dialogs`, issue
+0011). "Kill Minecraft?" came up over the shelf, and B answered No. From the play until the game's
+window took focus (21 s for Supermarket-pack), the tile showed a turning "Starting" badge instead of
+"Running" (plan 0013).
+
 ### S017 — Boot from the controller interface
 
 Verified 2026-12-08 on the Ally, through Painted Wall. One A press on the shelf booted the
@@ -283,12 +288,9 @@ scan (its issue `flatpak-installed-while-running-not-listed`).
 
 ### S019 — Listing and launching for front ends
 
-Verified 2026-12-08. `flatpak run org.prismlauncher.PrismLauncher --list-instances` printed the
-Ally's six instances as JSON with icon files and last-played times, from a separate process while
-the controller interface ran in Painted Wall, and reported `"running": true` for "Minecraft" while
-it was in game. Without a running Prism, the listing reads the data folder itself and leaves its
-logs alone. `--gamepad --launch Supermarket-pack` in a Fedora tool run opened the shelf on that
-instance and launched it. Painted Wall has not built its per-instance tiles on it yet.
+Removed 2026-12-08. The user had Painted Wall's per-instance tiles removed ("[quote removed]"
+); they were the only users of `--list-instances` and
+`--gamepad --launch`, so both left Prism (plan 0006).
 
 ### S020 — Play in game from Painted Wall
 
