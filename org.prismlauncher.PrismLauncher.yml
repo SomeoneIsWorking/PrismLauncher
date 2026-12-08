@@ -77,7 +77,7 @@ modules:
         path: .
       - type: git
         url: https://github.com/SomeoneIsWorking/lucent.git
-        commit: cf7fd74a1518c29cad0c3f210f4b4c5fb9123eda
+        commit: 2c99d4f70078bbd9a8d883f82cf56025d83de5e5
         dest: external/lucent
     post-install:
       - install -Dm755 ../flatpak/prime-run.sh /app/bin/prime-run
