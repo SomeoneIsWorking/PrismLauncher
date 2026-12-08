@@ -90,3 +90,7 @@ Agreed with the `painted-wall` agent on 2026-12-08:
   Minecraft's own menu, the shelf came back, and Prism's own quit ended the tile (project-state
   S020). The shelf's details now follow the instance after a game (issue 0010); Flatpak commit
   a8f84fc62c08 (from ee00acc02) installed on both machines.
+- 2026-12-08, the user on Fedora (relayed by the fedora coordinator): "[quote removed]"
+. Painted Wall drops its per-instance tiles and keeps only
+  "Prism Launcher (Controller)". Those tiles used phase 2 (`--list-instances`, `--launch`). Asked
+  Painted Wall whether anything else uses them. If nothing does, phase 2 is removed from Prism.
