@@ -23,3 +23,15 @@ for Minecraft, a connected Xbox 360 Controller, and the metacache saved at 31 s,
 with no error after it. Reported right after issue 0011.
 
 Expected: the controller shelf fills the screen, as shown with Flatpak 60bb7635e6a5 (issue 0009).
+
+## Cause
+
+Reproduced 2026-12-08 on the Ally through Painted Wall's controller tile (Flatpak a8f84fc62c08):
+the screen stays black. Prism painted the shelf at 23:21:35.63 and then idled, as the shelf only
+repaints on input or instance changes. Painted Wall's capture of the stage reached "Gamescope's
+stream is streaming" at 23:21:36.055, after that paint, and showed nothing until the next commit. One
+injected pad Right ("Gamepad: key Right to Gamepad::Window") brought the full shelf on screen.
+Prism draws correctly. The fault is in Painted Wall's stage capture, which shows only frames committed
+after its stream connects, so any window that stops drawing before then stays black. Minecraft
+hides it because it draws every frame. Handed to Painted Wall, which owns the capture. A periodic
+repaint in Prism would be a bandaid and is not done.
