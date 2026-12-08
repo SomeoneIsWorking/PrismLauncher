@@ -88,4 +88,5 @@ Agreed with the `painted-wall` agent on 2026-12-08:
 - 2026-12-08: in game from the pad through Painted Wall on the Ally: Painted Wall's per-instance
   "Minecraft" tile (`--gamepad --launch Minecraft`) booted it, Controllable played and quit through
   Minecraft's own menu, the shelf came back, and Prism's own quit ended the tile (project-state
-  S020). The shelf's details now follow the instance after a game (issue 0010).
+  S020). The shelf's details now follow the instance after a game (issue 0010); Flatpak commit
+  a8f84fc62c08 (from ee00acc02) installed on both machines.

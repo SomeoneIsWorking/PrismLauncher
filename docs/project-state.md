@@ -273,7 +273,7 @@ is S020.
 
 ### S018 — Installed and listed in Painted Wall
 
-Verified 2026-12-08. Both machines run the fork's Flatpak (commit 60bb7635e6a5, remote
+Verified 2026-12-08. Both machines run the fork's Flatpak (commit a8f84fc62c08, built from ee00acc02, remote
 `prism-fork-local`), which exports `org.prismlauncher.PrismLauncher.Gamepad.desktop`. Painted Wall
 lists "Prism Launcher (Controller)" on both. On Fedora, Painted Wall's own test launched it and
 Close game ended it in 0.08 s. On the Ally, it was launched through Painted Wall's control channel
