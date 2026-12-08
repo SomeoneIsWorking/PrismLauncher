@@ -44,6 +44,8 @@
 #include "BuildConfig.h"
 
 #include "DataMigrationTask.h"
+#include "gamepad/GamepadInput.h"
+#include "gamepad/GamepadWindow.h"
 #include "java/JavaInstallList.h"
 #include "lan/LanInstanceService.h"
 #include "net/PasteUpload.h"
@@ -321,7 +323,11 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
           { "alive", "Write a small '" + liveCheckFile + "' file after the launcher starts" },
           { "show-window", "Show the main launcher window (useful in combination with --launch)" },
           { { "I", "import" }, "Import instance or resource from specified local path or URL", "url" },
-          { "show", "Opens the window for the specified instance (by instance ID)", "show" } });
+          { "show", "Opens the window for the specified instance (by instance ID)", "show" },
+          { "gamepad", "Show the full-screen controller interface instead of the main window" },
+          { "gamepad-frames",
+            "Tool run of --gamepad: keep its window unmapped, read controllers without focus and write each frame to this folder",
+            "folder" } });
     // Has to be positional for some OS to handle that properly
     parser.addPositionalArgument("URL", "Import the resource(s) at the given URL(s) (same as -I / --import)", "[URL...]");
 
@@ -342,6 +348,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
     m_instanceIdToShowWindowOf = parser.value("show");
     m_showMainWindow = parser.isSet("show-window");
+    m_gamepadFramesDir = parser.value("gamepad-frames");
+    m_gamepad = parser.isSet("gamepad") || !m_gamepadFramesDir.isEmpty();
 
     for (auto url : parser.values("import")) {
         m_urlsToImport.append(normalizeImportUrl(url));
@@ -452,6 +460,12 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_peerInstance = new LocalPeer(this, appID);
         connect(m_peerInstance, &LocalPeer::messageReceived, this, &Application::messageReceived);
         if (m_peerInstance->isClient()) {
+            if (m_gamepad) {
+                // A handed-off request would end this process at once, and whoever started it would take the game as over.
+                std::cerr << "Prism Launcher is already open on this data folder; close it to use the controller mode" << std::endl;
+                m_status = Application::Failed;
+                return;
+            }
             bool sentMessage = false;
             int timeout = 2000;
 
@@ -1370,7 +1384,10 @@ void Application::performMainStartupAction()
             return;
         }
     }
-    if (!m_mainWindow) {
+    if (m_gamepad) {
+        showGamepadWindow();
+        qDebug() << "<> Controller interface shown.";
+    } else if (!m_mainWindow) {
         // normal main window
         showMainWindow(false);
         qDebug() << "<> Main window shown.";
@@ -1543,9 +1560,12 @@ bool Application::launch(BaseInstance* instance,
         controller->setOfflineName(offlineName);
         if (window) {
             controller->setParentWidget(window);
+        } else if (m_gamepadWindow) {
+            controller->setParentWidget(m_gamepadWindow);
         } else if (m_mainWindow) {
             controller->setParentWidget(m_mainWindow);
         }
+        controller->setConsoleAllowed(m_gamepadWindow == nullptr);
         connect(controller.get(), &LaunchController::finished, this, &Application::controllerFinished);
         addRunningInstance();
         QMetaObject::invokeMethod(controller.get(), &Task::start, Qt::QueuedConnection);
@@ -1651,6 +1671,9 @@ void Application::controllerFinished()
             QMetaObject::invokeMethod(extras.window, &QWidget::close, Qt::QueuedConnection);
         }
     }
+    if (m_gamepadWindow) {
+        m_gamepadWindow->launchFinished(controller->instance(), controller->getState(), controller->failReason());
+    }
     extras.controller.reset();
     subRunningInstance();
 
@@ -1714,6 +1737,23 @@ ViewLogWindow* Application::showLogWindow()
     return m_viewLogWindow;
 }
 
+Gamepad::Window* Application::showGamepadWindow()
+{
+    if (m_gamepadWindow) {
+        m_gamepadWindow->raise();
+        m_gamepadWindow->activateWindow();
+        return m_gamepadWindow;
+    }
+    m_gamepadWindow = new Gamepad::Window(m_gamepadFramesDir);
+    m_gamepadInput = std::make_unique<Gamepad::Input>();
+    if (!m_gamepadFramesDir.isEmpty()) {
+        m_gamepadInput->listenWithoutFocus(m_gamepadWindow);
+    }
+    connect(m_gamepadWindow, &Gamepad::Window::isClosing, this, &Application::on_windowClose);
+    m_openWindows++;
+    return m_gamepadWindow;
+}
+
 InstanceWindow* Application::showInstanceWindow(BaseInstance* instance, QString page)
 {
     if (!instance)
@@ -1771,6 +1811,10 @@ void Application::on_windowClose()
     auto logWindow = qobject_cast<ViewLogWindow*>(sender());
     if (logWindow) {
         m_viewLogWindow = nullptr;
+    }
+    if (qobject_cast<Gamepad::Window*>(sender())) {
+        m_gamepadWindow = nullptr;
+        m_gamepadInput.reset();
     }
     // quit when there are no more windows.
     if (shouldExitNow()) {

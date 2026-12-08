@@ -841,6 +841,15 @@ SET(LAUNCHER_SOURCES
     logs/AnonymizeLog.cpp
     logs/AnonymizeLog.h
 
+    # GUI - controller interface
+    gamepad/GamepadKeys.h
+    gamepad/GamepadKeys.cpp
+    gamepad/PadSource.h
+    gamepad/GamepadInput.h
+    gamepad/GamepadInput.cpp
+    gamepad/GamepadWindow.h
+    gamepad/GamepadWindow.cpp
+
     # GUI - windows
     ui/GuiUtil.h
     ui/GuiUtil.cpp
@@ -1297,6 +1306,13 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(Launcher_logic
         gamemode
     )
+endif()
+
+if(TARGET SDL3::SDL3)
+    target_sources(Launcher_logic PRIVATE gamepad/PadSourceSdl.cpp)
+    target_link_libraries(Launcher_logic SDL3::SDL3)
+else()
+    target_sources(Launcher_logic PRIVATE gamepad/PadSourceNone.cpp)
 endif()
 
 target_link_libraries(Launcher_logic

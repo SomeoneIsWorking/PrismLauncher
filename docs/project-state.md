@@ -21,6 +21,9 @@ is in `docs/codemap.md`.
 | S013 | Flatpak launcher data can be copied into a native installation | partial | S001 | G001 |
 | S014 | Fork releases provide a Linux AppImage, Flatpak, and native macOS arm64 app | verified | S012 | G001 |
 | S015 | A recipient can update an existing stopped local instance from a LAN instance while preserving local player data | verified | S003,S005 | G002,G003 |
+| S016 | `--gamepad` shows a full-screen instance shelf driven by a controller, dialogs included | partial | S001 | G004 |
+| S017 | A controller boots an instance from the controller interface, which returns when the game exits | partial | S016 | G004 |
+| S018 | The controller interface is installed on Fedora and the Ally and listed in Painted Wall | verified | S016 | G004 |
 
 ## Comparison baseline
 
@@ -32,10 +35,11 @@ capabilities whose current evidence is tracked independently. S012 and S013
 add fork-specific maintenance and an optional native-package migration path.
 S014 tracks the fork's release packages across Linux and Apple Silicon macOS.
 S015 adds LAN updates for an existing instance in addition to creating a copy.
+S016-S018 add a full-screen controller interface, booted from Painted Wall.
 
 ## Current focus
 
-S008 — Account workflow evidence.
+S016-S018 — Controller interface through Painted Wall (plan 0006).
 
 ## Capability details
 
@@ -245,3 +249,36 @@ local instance before applying another update.
 Evidence: the 2026-09-12 Clang SDK full build and 26-test suite, plus the
 isolated two-launcher GUI runs and byte-level checks of the receiver's mods,
 worlds, options, and instance configuration.
+
+### S016 — Controller interface
+
+Partial. `--gamepad` opens `Gamepad::Window`, a full-screen shelf of instances, most recently played
+first. SDL3 pads reach it through `Gamepad::Input`, which turns them into key presses for Prism's
+focused widget. On 2026-12-08, `tools/gamepad_proof.py` drove the Ally's Clang build through a
+uinput Xbox 360 pad on a copy of the Ally's instance list: each press moved the shelf or the cards
+(menu, quit), the final A on Quit exited 0, and SIGTERM stopped Prism in 0.04 s. On Fedora, the
+installed Flatpak listed the user's instances at the display's scale.
+
+The installed Flatpak (commit d4e794624d25) carries the D-pad and SIGTERM fixes: on Fedora five
+pad presses reached `Gamepad::Window` and SIGTERM stopped it in 0.21 s.
+
+Gap: dialogs opened during a launch (account choice, errors) have not been driven by a pad in the
+product.
+
+### S017 — Boot from the controller interface
+
+Partial. On the Ally on 2026-12-08, with Prism opened from Painted Wall, one A press on the virtual
+pad (`gamepad_proof.py --attach --press a`) logged `Gamepad: key Return to Gamepad::Window` and booted
+the "Minecraft" instance: Minecraft 1.21.7 with Fabric reached its render thread and loaded its atlases.
+
+Gap: the window coming back to the front after the game exits by itself has not been shown.
+
+### S018 — Installed and listed in Painted Wall
+
+Verified 2026-12-08. Both machines run the fork's Flatpak (commit d4e794624d25, remote
+`prism-fork-local`), which exports `org.prismlauncher.PrismLauncher.Gamepad.desktop`. Painted Wall
+lists "Prism Launcher (Controller)" on both. On Fedora, Painted Wall's own test launched it and
+Close game ended it in 0.08 s. On the Ally, it was launched through Painted Wall's control channel
+(`/game/launch`), and Close game (`/guide/pick`) ended Prism and Minecraft within 0.5 s, with
+`inGame` false afterwards. Painted Wall picks up a Flatpak installed while it runs only on a library
+scan (its issue `flatpak-installed-while-running-not-listed`).

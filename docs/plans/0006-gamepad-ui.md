@@ -1,7 +1,7 @@
 ---
 id: 0006
 title: Gamepad UI for booting and playing instances from Painted Wall
-status: planned
+status: in-progress
 created: 2026-12-08
 ---
 
@@ -21,8 +21,55 @@ instance, boots it and plays, with no keyboard or mouse needed in Prism.
 
 ## Design
 
-To be written before implementation.
+- `prismlauncher --gamepad` opens a full-screen controller window (`Gamepad::Window`) in place of
+  the main window. It shows every instance on one shelf, most recently played first, with the
+  selected instance's details under it. A plays, B asks to quit, Menu (Start) opens Switch account
+  and Quit. With a game running, B or A on the running instance opens Prism's own "Kill
+  Minecraft?" question.
+- Controllers are read with SDL3 (`Gamepad::PadSource`). `Gamepad::Input` turns them into the key
+  presses Qt widgets already handle and sends them to the focused widget of Prism's active window:
+  the D-pad or left stick gives arrows with auto-repeat, A gives Space on a button and Return
+  elsewhere, B gives Escape, Start gives Menu, and LB and RB give Backtab and Tab. Every dialog the
+  launch opens (account choice, progress with Abort, errors) is driven the same way as the
+  controller window. Pads are read only while Prism is in front, so presses made in the game never
+  reach Prism.
+- Launches from the controller window are parented to it, and the instance console never opens. A
+  failed launch or crash shows as a card in the window; a kill the player confirmed does not.
+  When the game exits, the window comes back to the front.
+- In-game controls come from the instance's own controller mod (Controlify, Controllable). Most of
+  the user's instances on both machines already carry one.
+- A build without SDL3 (the Ubuntu 24.04 AppImage CI has none) runs `--gamepad` with keyboard input
+  only.
+- Tool runs: `--gamepad-frames <folder>` keeps the window unmapped, reads pads without focus and
+  writes each settled frame as a PNG. `tools/gamepad_proof.py` drives such a run through a kernel
+  (uinput) pad.
+
+## Painted Wall contract
+
+Agreed with the `painted-wall` agent on 2026-12-08:
+
+- The Flatpak exports `org.prismlauncher.PrismLauncher.Gamepad.desktop` (Name "Prism Launcher
+  (Controller)", `Categories=Game;`, Exec `prismlauncher --gamepad`). Painted Wall lists it as a
+  game and runs `flatpak run org.prismlauncher.PrismLauncher --gamepad`. It matches on the title
+  and treats the main "Prism Launcher" entry as a launcher (Painted Wall `b9c3fba1`).
+- The process lives for the whole session: menu, Minecraft as Prism's child, then the menu again.
+  It exits 0 when the player quits from the menu.
+- Close game in Painted Wall sends SIGTERM to the game's whole systemd scope. Prism has no handler
+  and ends at once, and Minecraft gets the same SIGTERM.
+- When a desktop Prism already holds the data folder, `--gamepad` exits 1 with a reason on stderr
+  instead of handing off to it.
+- Phase 2, wanted later: `--list-instances` (JSON: id, name, icon path, last played, running) and
+  `--gamepad --launch <id>` for one Painted Wall tile per instance. Painted Wall builds its library
+  source on that JSON.
 
 ## Progress
 
 - Request recorded.
+- Contract agreed with Painted Wall; its side is in (Painted Wall `b9c3fba1`).
+- Controller window, SDL3 input, launch wiring, the controller desktop entry and the proof tool
+  written.
+- 2026-12-08: the fork's Flatpak is installed on Fedora and the Ally, and Painted Wall lists it on
+  both. On the Ally, Painted Wall launched it, one pad press booted Minecraft, and Close game ended
+  everything (project-state S016-S018).
+- Open: driving the launch dialogs (account choice, errors) from a pad, the window returning after
+  the game exits by itself, and phase 2.

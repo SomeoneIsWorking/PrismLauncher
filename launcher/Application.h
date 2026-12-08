@@ -89,6 +89,11 @@ namespace Lan {
 class InstanceService;
 }
 
+namespace Gamepad {
+class Input;
+class Window;
+}  // namespace Gamepad
+
 #if defined(APPLICATION)
 #undef APPLICATION
 #endif
@@ -196,6 +201,7 @@ class Application : public QApplication {
     InstanceWindow* showInstanceWindow(BaseInstance* instance, QString page = QString());
     MainWindow* showMainWindow(bool minimized = false);
     ViewLogWindow* showLogWindow();
+    Gamepad::Window* showGamepadWindow();
 
     void updateIsRunning(bool running);
     bool updatesAreAllowed();
@@ -304,6 +310,10 @@ class Application : public QApplication {
     // log window, if any
     ViewLogWindow* m_viewLogWindow = nullptr;
 
+    // controller interface, if any
+    Gamepad::Window* m_gamepadWindow = nullptr;
+    std::unique_ptr<Gamepad::Input> m_gamepadInput;
+
     // peer launcher instance connector - used to implement single instance launcher and signalling
     LocalPeer* m_peerInstance = nullptr;
 
@@ -322,6 +332,8 @@ class Application : public QApplication {
     QList<QUrl> m_urlsToImport;
     QString m_instanceIdToShowWindowOf;
     bool m_showMainWindow = false;
+    bool m_gamepad = false;
+    QString m_gamepadFramesDir;
     std::unique_ptr<QFile> logFile;
     std::unique_ptr<LogModel> logModel;
 

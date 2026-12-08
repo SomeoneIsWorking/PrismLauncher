@@ -1,0 +1,13 @@
+[project]
+name = "prismlauncher-tools"
+version = "0"
+description = "Maintainer tools for the Prism Launcher fork"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+# tools/gamepad_proof.py: uv run --frozen --group proof
+proof = ["evdev>=1.9"]
+
+[tool.uv]
+package = false

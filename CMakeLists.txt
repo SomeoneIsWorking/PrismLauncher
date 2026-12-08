@@ -341,6 +341,14 @@ endif()
 
 find_package(ZLIB REQUIRED)
 
+# Controller input for the --gamepad interface; without it that interface takes keyboard input only.
+find_package(SDL3 CONFIG COMPONENTS SDL3)
+if(SDL3_FOUND)
+    message(STATUS "Controller input: SDL3 ${SDL3_VERSION}")
+else()
+    message(STATUS "Controller input: SDL3 not found, --gamepad takes keyboard input only")
+endif()
+
 
 include(ECMQtDeclareLoggingCategory)
 
@@ -451,6 +459,7 @@ elseif(UNIX)
     SET(Launcher_BINARY_RPATH "$ORIGIN/")
 
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${Launcher_Desktop} DESTINATION ${KDE_INSTALL_APPDIR})
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${Launcher_GamepadDesktop} DESTINATION ${KDE_INSTALL_APPDIR})
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${Launcher_MetaInfo} DESTINATION ${KDE_INSTALL_METAINFODIR})
     install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/${Launcher_SVG} DESTINATION "${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps")
     install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/${Launcher_PNG_256} DESTINATION "${KDE_INSTALL_ICONDIR}/hicolor/256x256/apps" RENAME "${Launcher_AppID}.png")

@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Bind an installed fork Flatpak bundle to its local update repository."""
+"""Bind the user Flatpak of Prism to the fork's local update repository, or install a local build through it."""
 
 from __future__ import annotations
 
@@ -124,19 +123,44 @@ def setup(bundle: Path, repository: Path) -> None:
     unmask()
 
 
+def install_build(bundle: Path, repository: Path) -> None:
+    """Install a locally built bundle: an update when already bound, else the binding install."""
+    if command("flatpak", "info", "--user", "--show-origin", APP_ID) == REMOTE:
+        import_bundle(repository, bundle)
+        command("flatpak", "update", "--user", "--noninteractive", APP_ID)
+    else:
+        setup(bundle, repository)
+    if command("flatpak", "info", "--user", "--show-origin", APP_ID) != REMOTE:
+        raise RuntimeError("Flatpak origin is not the fork repository after install")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    actions = parser.add_subparsers(dest="action", required=True)
+    bind = actions.add_parser(
+        "bind", help="Bind the installed fork release to the local repository"
+    )
+    bind.add_argument(
         "bundle", type=Path, help="Bundle for the currently installed fork release"
     )
-    parser.add_argument(
+    bind.add_argument(
         "--apply", action="store_true", help="Bind this Flatpak to the fork repository"
     )
+    build = actions.add_parser(
+        "install-build",
+        help="Install a bundle built from this checkout (flatpak build-bundle); "
+        "a user Flatpak not yet bound is replaced, keeping its ~/.var/app data",
+    )
+    build.add_argument("bundle", type=Path, help="Bundle built from this checkout")
     args = parser.parse_args()
     bundle = args.bundle.resolve(strict=True)
+    repository = Path.home() / ".var/app" / APP_ID / "data/prism-fork-repo"
+    if args.action == "install-build":
+        install_build(bundle, repository)
+        print(command("flatpak", "info", "--user", APP_ID))
+        return 0
     version, architecture = installed_ref()
     verify_release_bundle(bundle, version, architecture)
-    repository = Path.home() / ".var/app" / APP_ID / "data/prism-fork-repo"
     print(f"Verified fork release {version}; repository: {repository}")
     if args.apply:
         setup(bundle, repository)

@@ -12,6 +12,7 @@
 | LAN import UI | Presents discovered instances inside New Instance and hands a prepared URL to the established importer | `launcher/ui/pages/modplatform/LanPage.*`, `launcher/ui/dialogs/NewInstanceDialog.*` | `LanPage::prepareSelected`, `NewInstanceDialog::importFromLan` |
 | LAN existing-instance update | Selects a stopped local target, stages a complete Prism archive through the importer, preserves local player data, and swaps the instance directory with rollback | `launcher/ui/pages/modplatform/LanPage.*`, `launcher/InstanceImportTask.*`, `launcher/lan/LanUpdate.*`, `launcher/InstanceList.*` | `LanPage::updateSelected`, `Lan::prepareInstanceUpdate`, `Lan::commitInstanceUpdate` |
 | Fork Flatpak updates | Selects and verifies fork release bundles, imports them into the local repository, and invokes the host Flatpak updater from Prism's existing update flow | `launcher/updater/prismupdater/FlatpakUpdate.*`, `launcher/updater/prismupdater/PrismUpdater.*`, `tools/setup_fork_flatpak.py` | `FlatpakUpdate::bundleProblem`, `FlatpakUpdate::installBundle` |
+| Controller interface | Full-screen instance shelf for `--gamepad`, SDL3 pad reading, pad-to-key routing into Prism's focused widget, tool-run frames | `launcher/gamepad/*`, `Application::showGamepadWindow`, `tools/gamepad_proof.py` | `Gamepad::Window`, `Gamepad::Input::poll` |
 | Native data migration | Copies the Flatpak launcher data to a native data root without overwriting either installation | `tools/migrate_flatpak_data.py` | `migrate` |
 | Fork release packaging | Builds and publishes AppImage, Flatpak, and macOS arm64 app artifacts from one tag | `.github/workflows/release.yml`, `.github/actions/package/{linux,macos}/action.yml` | `publish` job |
 
@@ -26,3 +27,5 @@
 - Local HTTP serving belongs in Lucent, consumed by `launcher/lan/`.
 - The application owns one long-lived `Lan::InstanceService`; main-window code
   does not own LAN lifecycle or protocol policy.
+- Controller input goes through `Gamepad::Input`, which turns pads into key presses; a window or
+  dialog that needs the pad handles keys, never SDL directly.
