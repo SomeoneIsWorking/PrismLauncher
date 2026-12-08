@@ -80,7 +80,6 @@ class Window final : public QWidget {
 
     QStringList m_ids;
     int m_selected = 0;
-    QString m_selectedDescription;
     double m_scroll = 0.0;
     QVariantAnimation m_scrollAnimation;
     std::vector<Card> m_cards;

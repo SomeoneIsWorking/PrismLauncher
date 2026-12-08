@@ -129,7 +129,6 @@ void Window::select(int index)
 {
     if (m_ids.isEmpty()) {
         m_selected = 0;
-        m_selectedDescription.clear();
         return;
     }
     index = std::clamp(index, 0, static_cast<int>(m_ids.size()) - 1);
@@ -137,8 +136,6 @@ void Window::select(int index)
         return;
     }
     m_selected = index;
-    BaseInstance* instance = selectedInstance();
-    m_selectedDescription = instance ? instance->getStatusbarDescription() : QString();
     m_scrollAnimation.stop();
     m_scrollAnimation.setStartValue(m_scroll);
     m_scrollAnimation.setEndValue(scrollTarget());
@@ -445,7 +442,7 @@ void Window::paintShelf(QPainter& painter)
 
 void Window::paintDetails(QPainter& painter)
 {
-    const BaseInstance* instance = selectedInstance();
+    BaseInstance* instance = selectedInstance();
     if (!instance) {
         return;
     }
@@ -458,7 +455,7 @@ void Window::paintDetails(QPainter& painter)
     painter.setPen(g_textDim);
     painter.setFont(fontOf(22 * u, false));
     painter.drawText(QRectF(g_sideMargin * u, top + (64 * u), width, 90 * u), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap,
-                     m_selectedDescription);
+                     instance->getStatusbarDescription());
 }
 
 void Window::paintHints(QPainter& painter)
