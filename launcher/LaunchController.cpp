@@ -357,7 +357,7 @@ void LaunchController::launchInstance()
 
     const auto* console = qobject_cast<InstanceWindow*>(m_parentWidget);
     const auto showConsole = m_instance->settings()->get("ShowConsole").toBool();
-    if (!console && showConsole) {
+    if (m_consoleAllowed && !console && showConsole) {
         APPLICATION->showInstanceWindow(m_instance);
     }
     connect(m_launcher, &LaunchTask::readyForLaunch, this, &LaunchController::readyForLaunch);
@@ -441,7 +441,7 @@ void LaunchController::onFailed(QString reason)
     if (m_launcher) {
         setWasNetworkFailure(m_launcher->wasNetworkFailure());
     }
-    if (!m_wasNetworkFailure && m_instance->settings()->get("ShowConsoleOnError").toBool()) {
+    if (m_consoleAllowed && !m_wasNetworkFailure && m_instance->settings()->get("ShowConsoleOnError").toBool()) {
         APPLICATION->showInstanceWindow(m_instance, "console");
     }
     emitFailed(std::move(reason));

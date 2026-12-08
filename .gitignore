@@ -64,3 +64,4 @@ flatbuild
 
 # Snap
 *.snap
+.venv/

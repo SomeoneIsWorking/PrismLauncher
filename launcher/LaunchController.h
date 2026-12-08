@@ -66,6 +66,9 @@ class LaunchController : public Task {
 
     void setParentWidget(QWidget* widget) { m_parentWidget = widget; }
 
+    // The controller interface has no use for the instance console; failures are reported to it instead.
+    void setConsoleAllowed(bool allowed) { m_consoleAllowed = allowed; }
+
     void setTargetToJoin(MinecraftTarget::Ptr targetToJoin) { m_targetToJoin = std::move(targetToJoin); }
     MinecraftTarget::Ptr targetToJoin() const { return m_targetToJoin; }
 
@@ -99,6 +102,7 @@ class LaunchController : public Task {
     QString m_offlineName;
     BaseInstance* m_instance = nullptr;
     QWidget* m_parentWidget = nullptr;
+    bool m_consoleAllowed = true;
     InstanceWindow* m_console = nullptr;
     MinecraftAccountPtr m_accountToUse = nullptr;
     AuthSessionPtr m_session = nullptr;

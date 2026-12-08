@@ -75,6 +75,11 @@ modules:
     sources:
       - type: dir
         path: .
+        skip:
+          - .venv
+          - build
+          - build-flatpak
+          - scratch
       - type: git
         url: https://github.com/SomeoneIsWorking/lucent.git
         commit: 2c99d4f70078bbd9a8d883f82cf56025d83de5e5

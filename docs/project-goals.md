@@ -67,3 +67,21 @@ positive and negative verification.
 subsystems or inventing a second network stack.
 
 **Contributing state items:** S002, S005, S006, S015.
+
+## G004 — Play from a controller through Painted Wall
+
+**Outcome.** From a controller alone, in Painted Wall on Fedora and on the Ally, the player picks a
+Minecraft instance, boots it and plays, with no keyboard or mouse needed in Prism.
+
+**Why it matters.** The user, 2026-12-08: "[quote removed]"
+.
+
+**Observable success conditions.** Painted Wall lists "Prism Launcher (Controller)" on both
+machines. Starting it opens Prism's full-screen controller interface, a pad picks and boots an
+instance, every dialog on the way answers the pad, and the interface returns when the game exits.
+
+**Constraints and non-goals.** In-game controls come from the instance's own controller mod; Prism
+does not translate pad input for Minecraft. Painted Wall's side is owned by Painted Wall.
+
+**Contributing state items:** S016, S017, S018.
+

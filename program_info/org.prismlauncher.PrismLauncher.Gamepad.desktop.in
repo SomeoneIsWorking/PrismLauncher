@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=@Launcher_DisplayName@ (Controller)
+Comment=Pick and play Minecraft instances with a game controller
+Type=Application
+Terminal=false
+Exec=@Launcher_APP_BINARY_NAME@ --gamepad
+StartupNotify=true
+Icon=@Launcher_AppID@
+Categories=Game;
+Keywords=game;minecraft;mc;controller;gamepad;
+StartupWMClass=@Launcher_CommonName@
