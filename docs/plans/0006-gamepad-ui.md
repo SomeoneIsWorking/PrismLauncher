@@ -86,7 +86,7 @@ Agreed with the `painted-wall` agent on 2026-12-08:
   S020). The shelf's details now follow the instance after a game (issue 0010); Flatpak commit
   a8f84fc62c08 (from ee00acc02) installed on both machines.
 - 2026-12-08, the user on Fedora (relayed by the fedora coordinator): the per-instance
-  Minecraft tiles are to leave Painted Wall. Painted Wall drops its per-instance tiles and keeps only
+  Minecraft tiles are to be removed from Painted Wall. Painted Wall drops its per-instance tiles and keeps only
   "Prism Launcher (Controller)". Those tiles were phase 2's only user (Painted Wall 04d5eb09
   calls neither flag), so `--list-instances`, the `--gamepad --launch` shelf selection, the
   listing and `LocalPeer::request` were removed from Prism.
