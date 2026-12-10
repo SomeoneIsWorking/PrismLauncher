@@ -10,8 +10,8 @@ created: 2026-12-08
 ## Request
 
 The user, 2026-12-08, on the Ally (photo relayed by the fedora coordinator; Fabulously Optimized
-selected on the controller shelf): "[quote removed]"
-.
+selected on the controller shelf): the tile reads as running while the game is still starting; it
+should show a spinner or similar until the game's window appears, which it does without trouble.
 
 The photo shows a blue "Running" badge on the tile and the hints "A Stop / B Stop game" while
 Minecraft is still loading and has no window yet.
@@ -29,5 +29,5 @@ only during start-up; a tool run draws it still so its frames settle (`Gamepad::
 - Request recorded.
 - 2026-12-08 / 2026-12-09: built and shown on the Ally through Painted Wall (Flatpaks 15f10a09 and
   578d09b6). Supermarket-pack's tile showed the turning "Starting" badge from A until Prism logged
-  "[quote removed]" 21 s later, when Minecraft's loading screen came up; a
+  "Gamepad: the game's window took focus" 21 s later, when Minecraft's loading screen came up; a
   "Kill Minecraft?" question in between left it turning.

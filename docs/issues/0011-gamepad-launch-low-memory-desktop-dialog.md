@@ -11,8 +11,8 @@ updated: 2026-12-09
 
 # Low free memory dialog in the controller flow
 
-The user, 2026-12-08, on the Ally (relayed by the fedora coordinator): a photo of the Ally's screen
-with the comment "Hmph". Launching an instance from the controller interface showed Prism's
+The user, 2026-12-08, on the Ally (relayed by the fedora coordinator): a photo of the Ally's screen,
+showing displeasure with it. Launching an instance from the controller interface showed Prism's
 desktop dialog:
 
 > Low free memory
@@ -35,8 +35,8 @@ desktop-styled dialog.
 
 ## Decision
 
-The user, 2026-12-08 (relayed by the fedora coordinator): "[quote removed]"
-. No Prism code writes 8064; it was the Ally's saved global setting from its July 2025 install,
+The user, 2026-12-08 (relayed by the fedora coordinator): the launcher must not ask questions like
+this one; it takes the appropriate action itself. No Prism code writes 8064; it was the Ally's saved global setting from its July 2025 install,
 and Prism's own default there is 4096 MiB (`SysInfo::defaultMaxJvmMem`). On 2026-12-08 the Ally's
 global `MaxMemAlloc` was removed, so the default applies. Better MC (306 mods) and Dungeon Heroes
 (238 mods) got an instance override of 6144 MiB. The inactive 8064 values in the other instances
@@ -53,8 +53,8 @@ and scale. Gamescope only ever sees the shelf.
 
 Shown 2026-12-09:
 - **Fedora tool run (Flatpak 1803b236).** A temporary 20000 MiB override on Supermarket-pack raised
-  "[quote removed]" as a card on the shelf. Left moved focus to Yes and A launched. The progress dialogs
+  "Low free memory" as a card on the shelf. Left moved focus to Yes and A launched. The progress dialogs
   showed on the shelf too; `ProgressDialog::updateSize` now scales its 480 px minimum width with its
-  font, so "Loading components" and "[quote removed]" fit on one line.
+  font, so "Loading components" and "Downloading metadata for 4 components" fit on one line.
 - **Ally, through Painted Wall (Flatpak 578d09b6).** The launch ran with `-Xmx4096m` and asked no
   memory question. "Kill Minecraft?" appeared on the shelf, sharp, and B answered No.

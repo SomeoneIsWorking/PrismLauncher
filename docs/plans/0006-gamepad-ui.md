@@ -11,8 +11,8 @@ created: 2026-12-08
 
 The user, 2026-12-08, on Fedora:
 
-> [quote removed]
-> [quote removed]
+> First is a gamepad UI for Prism Launcher, make it and add it to painted wall in ally and here so
+> we can boot and play games using controller
 
 ## Goal
 
@@ -85,8 +85,8 @@ Agreed with the `painted-wall` agent on 2026-12-08:
   Minecraft's own menu, the shelf came back, and Prism's own quit ended the tile (project-state
   S020). The shelf's details now follow the instance after a game (issue 0010); Flatpak commit
   a8f84fc62c08 (from ee00acc02) installed on both machines.
-- 2026-12-08, the user on Fedora (relayed by the fedora coordinator): "[quote removed]"
-. Painted Wall drops its per-instance tiles and keeps only
+- 2026-12-08, the user on Fedora (relayed by the fedora coordinator): the per-instance
+  Minecraft tiles are to be removed from Painted Wall. Painted Wall drops its per-instance tiles and keeps only
   "Prism Launcher (Controller)". Those tiles were phase 2's only user (Painted Wall 04d5eb09
   calls neither flag), so `--list-instances`, the `--gamepad --launch` shelf selection, the
   listing and `LocalPeer::request` were removed from Prism.

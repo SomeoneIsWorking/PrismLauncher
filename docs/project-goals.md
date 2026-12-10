@@ -73,8 +73,8 @@ subsystems or inventing a second network stack.
 **Outcome.** From a controller alone, in Painted Wall on Fedora and on the Ally, the player picks a
 Minecraft instance, boots it and plays, with no keyboard or mouse needed in Prism.
 
-**Why it matters.** The user, 2026-12-08: "[quote removed]"
-.
+**Why it matters.** The user, 2026-12-08: the first priority is a gamepad UI for Prism Launcher,
+added to Painted Wall on the Ally and on Fedora, so games can be booted and played with a controller.
 
 **Observable success conditions.** Painted Wall lists "Prism Launcher (Controller)" on both
 machines. Starting it opens Prism's full-screen controller interface, a pad picks and boots an

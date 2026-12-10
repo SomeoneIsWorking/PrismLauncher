@@ -288,8 +288,8 @@ scan (its issue `flatpak-installed-while-running-not-listed`).
 
 ### S019 — Listing and launching for front ends
 
-Removed 2026-12-08. The user had Painted Wall's per-instance tiles removed ("[quote removed]"
-); they were the only users of `--list-instances` and
+Removed 2026-12-08. The user had Painted Wall's per-instance tiles removed (the individual
+Minecraft tiles were not wanted there); they were the only users of `--list-instances` and
 `--gamepad --launch`, so both left Prism (plan 0006).
 
 ### S020 — Play in game from Painted Wall
