@@ -19,7 +19,7 @@ is in `docs/codemap.md`.
 | S011 | A selected instance can create a desktop shortcut using its instance name | verified | S001 | G001 |
 | S012 | The fork's installed Flatpak checks and installs stable fork releases automatically | partial | S010 | G001 |
 | S013 | Flatpak launcher data can be copied into a native installation | partial | S001 | G001 |
-| S014 | Fork releases provide a Linux AppImage, Flatpak, and native macOS arm64 app | verified | S012 | G001 |
+| S014 | Fork releases provide a Linux AppImage, Flatpak, and native macOS arm64 app | partial | S012 | G001 |
 | S015 | A recipient can update an existing stopped local instance from a LAN instance while preserving local player data | verified | S003,S005 | G002,G003 |
 | S016 | `--gamepad` shows a full-screen instance shelf driven by a controller, dialogs included | verified | S001 | G004 |
 | S017 | A controller boots an instance from the controller interface, which returns when the game exits | verified | S016 | G004 |
@@ -228,6 +228,12 @@ uses ad-hoc signing and is not notarized.
 
 Evidence: GitHub Actions release run `34701999872` and the published `12.0.9`
 asset list, including the arm64 architecture and signature checks.
+
+Gap (2026-12-10): tag `12.1.0` (from `a90792ead`) is not published. Its run `48546337415`
+built and tested the AppImage and the Flatpak; the downloaded AppImage, started with no
+arguments in a headless Gamescope, opened Quick Setup for 12.1.0 within 1 s. The macOS arm64
+job was never given a hosted runner in four attempts, so the publish job, which needs all
+three packages, did not run. Repository Actions had been disabled and were enabled for this run.
 
 ### S015 — LAN update of an existing instance
 
