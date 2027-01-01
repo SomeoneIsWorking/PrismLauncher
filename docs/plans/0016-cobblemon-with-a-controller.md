@@ -47,3 +47,6 @@ Controlify and refuses that mod. Done the same day
 with the user's yes: the instance was backed up to `~/Backups/cobblemon-1.7.3-2027-01-01`, the pack updated to 1.8.4 with
 user-records' `ally/update_modrinth_pack.py`, Controlify to 3.0.1, and the interface's size set to 3. Seen: the title screen;
 the log says Controlify's own hook into that screen is no longer applied. Not seen: Video Settings open, a 1.7 world in 1.8.
+
+2027-01-01, the user on the ROG Ally with 1.8.4: mostly good. Choosing in a battle is still a little hard: the D-pad does nothing there, and the
+left stick is a mouse that slips from one option to the next. Wanted: the D-pad steps from option to option.
