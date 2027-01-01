@@ -43,4 +43,7 @@ tab frame in Reese's Sodium Options' screen and leaves that screen's `tabFrame` 
 `xaero.map.file.worldsave.WorldDataHandler.onServerWorldUnload`, after the world was saved. The user
 does not want the mod turned off as the repair and suggested updating the mods. Controlify 3.0.1 has the same code. The
 pack's 1.8.4 (1.7.3 is installed) has no Sodium Options API, and its Reese's Sodium Options 2.2.4 brings its own support for
-Controlify and refuses that mod. Left: back up the worlds, update the pack to 1.8.4 and Controlify, open Video Settings.
+Controlify and refuses that mod. Done the same day
+with the user's yes: the instance was backed up to `~/Backups/cobblemon-1.7.3-2027-01-01`, the pack updated to 1.8.4 with
+user-records' `ally/update_modrinth_pack.py`, Controlify to 3.0.1, and the interface's size set to 3. Seen: the title screen;
+the log says Controlify's own hook into that screen is no longer applied. Not seen: Video Settings open, a 1.7 world in 1.8.

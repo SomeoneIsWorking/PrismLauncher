@@ -22,3 +22,5 @@ how Prism starts. The Ally does not need the desktop interface, so its one entry
   controller mode as well.
 
 Order: openSU first. With a Prism from this change and an openSU without it, Prism has no tile at all.
+
+2027-01-01: installed on Fedora and the ROG Ally (Flatpak commit 99577bc8041d). openSU on the Ally shows one "Prism Launcher" and opens it in controller mode.
