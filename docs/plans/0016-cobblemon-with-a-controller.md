@@ -50,3 +50,6 @@ the log says Controlify's own hook into that screen is no longer applied. Not se
 
 2027-01-01, the user on the ROG Ally with 1.8.4: mostly good. Choosing in a battle is still a little hard: the D-pad does nothing there, and the
 left stick is a mouse that slips from one option to the next. Wanted: the D-pad steps from option to option.
+
+Built the same day as the client mod `cobblemon-battle-dpad` (its own private repository): the D-pad reaches every option of the battle menus in a
+real battle on Fedora, by its test. Its jar is in the Ally's instance and loads with the next start; not yet tried there.
