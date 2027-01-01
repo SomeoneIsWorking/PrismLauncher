@@ -40,5 +40,7 @@ turned off in both mods' settings.
 2027-01-01, ROG Ally: opening Video Settings, to make the interface larger, froze Cobblemon. Sodium Options API puts its own
 tab frame in Reese's Sodium Options' screen and leaves that screen's `tabFrame` null; Controlify 3.0.0-beta.3 reads it in
 `focusOnFirstControl` and the game ends with a NullPointerException. It then hung on the way out: the server thread waited in
-`xaero.map.file.worldsave.WorldDataHandler.onServerWorldUnload`, after the world was saved. The setup script turns Sodium
-Options API off, which no other mod of the pack depends on, and sets the interface's size. Not yet seen on the Ally.
+`xaero.map.file.worldsave.WorldDataHandler.onServerWorldUnload`, after the world was saved. The user
+does not want the mod turned off as the repair and suggested updating the mods. Controlify 3.0.1 has the same code. The
+pack's 1.8.4 (1.7.3 is installed) has no Sodium Options API, and its Reese's Sodium Options 2.2.4 brings its own support for
+Controlify and refuses that mod. Left: back up the worlds, update the pack to 1.8.4 and Controlify, open Video Settings.
