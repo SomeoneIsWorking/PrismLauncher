@@ -30,4 +30,9 @@ Back would each do two things.
 
 ## State
 
-Not yet seen in the running game.
+2027-01-01, Ally: installed, and the pack starts to its title screen with it. Not yet seen: the buttons in the world and
+the cursor in a battle. The player had sent R from a back button before this was in; the battle opened, but its actions
+at the bottom left could not be chosen.
+
+Xaero's maps asked at the title screen whether to open their update pages, with Yes preselected; that question is
+turned off in both mods' settings.

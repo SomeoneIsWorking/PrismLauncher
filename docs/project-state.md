@@ -296,6 +296,9 @@ Close game ended it in 0.08 s. On the Ally, it was launched through Painted Wall
 `inGame` false afterwards. Painted Wall picks up a Flatpak installed while it runs only on a library
 scan (its issue `flatpak-installed-while-running-not-listed`).
 
+Since 2027-01-01 the source exports one entry with a controller action instead (plan 0017); it is not installed yet, and
+waits for an openSU that lists it.
+
 ### S019 — Listing and launching for front ends
 
 Removed 2026-12-08. The user had Painted Wall's per-instance tiles removed (the individual

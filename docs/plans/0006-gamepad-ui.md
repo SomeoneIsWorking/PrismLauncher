@@ -55,10 +55,8 @@ instance, boots it and plays, with no keyboard or mouse needed in Prism.
 
 Agreed with the `painted-wall` agent on 2026-12-08:
 
-- The Flatpak exports `org.prismlauncher.PrismLauncher.Gamepad.desktop` (Name "Prism Launcher
-  (Controller)", `Categories=Game;`, Exec `prismlauncher --gamepad`). Painted Wall lists it as a
-  game and runs `flatpak run org.prismlauncher.PrismLauncher --gamepad`. It matches on the title
-  and treats the main "Prism Launcher" entry as a launcher (Painted Wall `b9c3fba1`).
+- The Flatpak exports one entry, "Prism Launcher", with a desktop action `Gamepad` (`prismlauncher --gamepad`) that
+  openSU starts; see [0017](0017-one-prism-entry.md).
 - The process lives for the whole session: menu, Minecraft as Prism's child, then the menu again.
   It exits 0 when the player quits from the menu.
 - Close game in Painted Wall sends SIGTERM to the game's whole systemd scope. Prism has no handler

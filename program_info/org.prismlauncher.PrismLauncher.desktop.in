@@ -10,4 +10,9 @@ Icon=@Launcher_AppID@
 Categories=Game;ActionGame;AdventureGame;Simulation;PackageManager;
 Keywords=game;minecraft;mc;
 StartupWMClass=@Launcher_CommonName@
+Actions=Gamepad;
 MimeType=application/zip;application/x-modrinth-modpack+zip;x-scheme-handler/curseforge;x-scheme-handler/prismlauncher;x-scheme-handler/@Launcher_APP_BINARY_NAME@;
+
+[Desktop Action Gamepad]
+Name=Controller Mode
+Exec=@Launcher_APP_BINARY_NAME@ --gamepad
