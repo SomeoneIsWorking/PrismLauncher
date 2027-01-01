@@ -36,3 +36,9 @@ at the bottom left could not be chosen.
 
 Xaero's maps asked at the title screen whether to open their update pages, with Yes preselected; that question is
 turned off in both mods' settings.
+
+2027-01-01, ROG Ally: opening Video Settings, to make the interface larger, froze Cobblemon. Sodium Options API puts its own
+tab frame in Reese's Sodium Options' screen and leaves that screen's `tabFrame` null; Controlify 3.0.0-beta.3 reads it in
+`focusOnFirstControl` and the game ends with a NullPointerException. It then hung on the way out: the server thread waited in
+`xaero.map.file.worldsave.WorldDataHandler.onServerWorldUnload`, after the world was saved. The setup script turns Sodium
+Options API off, which no other mod of the pack depends on, and sets the interface's size. Not yet seen on the Ally.
