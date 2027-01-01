@@ -22,7 +22,7 @@ is in `docs/codemap.md`.
 | S014 | Fork releases provide a Linux AppImage, Flatpak, and native macOS arm64 app | partial | S012 | G001 |
 | S015 | A recipient can update an existing stopped local instance from a LAN instance while preserving local player data | verified | S003,S005 | G002,G003 |
 | S016 | `--gamepad` shows a full-screen instance shelf driven by a controller, dialogs included | verified | S001 | G004 |
-| S017 | A controller boots an instance from the controller interface, which returns when the game exits | verified | S016 | G004 |
+| S017 | A controller boots an instance from the controller interface, which returns when the game exits | partial | S016 | G004 |
 | S018 | The controller interface is installed on Fedora and the Ally and listed in Painted Wall | verified | S016 | G004 |
 | S020 | From Painted Wall a controller plays in game and quits through the game's own menu back to the shelf | verified | S017,S018 | G004 |
 
@@ -275,7 +275,11 @@ window took focus (21 s for Supermarket-pack), the tile showed a turning "Starti
 
 ### S017 — Boot from the controller interface
 
-Verified 2026-12-08 on the Ally, through Painted Wall. One A press on the shelf booted the
+Partial since 2027-01-01: once on the Ally the shelf came back after Cobblemon and took no press (issue 0014, cause
+not found; the next session took the pad again). A no longer stops a game it started; B is the only stop, with No
+preselected (issue 0015).
+
+Seen 2026-12-08 on the Ally, through Painted Wall. One A press on the shelf booted the
 "Minecraft" instance (1.21.7 with Fabric reached its render thread). When the game process ended
 without Prism (SIGTERM to Minecraft's Java only), the shelf came back in front with a "Minecraft
 stopped" card and took the pad again: A closed the card and Right moved the selection

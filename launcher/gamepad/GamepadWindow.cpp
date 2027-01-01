@@ -25,6 +25,11 @@
 #include <ranges>
 #include <utility>
 
+#if defined(Q_OS_LINUX) && __has_include(<xcb/xcb.h>)
+#include <xcb/xcb.h>
+#define GAMEPAD_LOGS_X_FOCUS
+#endif
+
 namespace Gamepad {
 
 namespace {
@@ -284,8 +289,8 @@ void Window::activateSelected()
     if (!instance) {
         return;
     }
+    // The button that starts a game never stops it: it is pressed again while the game loads.
     if (instance->isRunning()) {
-        APPLICATION->kill(instance);
         return;
     }
     if (const BaseInstance* running = runningInstance()) {
@@ -379,6 +384,23 @@ void Window::changed(const QString& what)
 {
     update();
     emit settled(what);
+}
+
+bool Window::nativeEvent(const QByteArray& eventType, void* message, qintptr* result)
+{
+#ifdef GAMEPAD_LOGS_X_FOCUS
+    // Issue 0014: X gave the shelf the focus and Qt stayed inactive.
+    if (eventType == "xcb_generic_event_t") {
+        const auto* event = static_cast<const xcb_focus_in_event_t*>(message);
+        const int type = event->response_type & 0x7f;
+        if (type == XCB_FOCUS_IN || type == XCB_FOCUS_OUT) {
+            qInfo() << "Gamepad: X focus" << (type == XCB_FOCUS_IN ? "in" : "out") << "detail" << event->detail << "mode" << event->mode
+                    << "application" << QGuiApplication::applicationState() << "focus" << QGuiApplication::focusWindow() << "modal"
+                    << QGuiApplication::modalWindow();
+        }
+    }
+#endif
+    return QWidget::nativeEvent(eventType, message, result);
 }
 
 void Window::closeEvent(QCloseEvent* event)
@@ -528,12 +550,11 @@ void Window::paintHints(QPainter& painter)
     } else {
         const BaseInstance* selected = selectedInstance();
         const bool running = runningInstance() != nullptr;
-        const QString primary = selected && selected->isRunning() ? tr("Stop") : tr("Play");
-        hints = {
-            { .glyph = QStringLiteral("A"), .color = g_buttonA, .label = primary },
-            { .glyph = QStringLiteral("B"), .color = g_buttonB, .label = running ? tr("Stop game") : tr("Quit") },
-            { .glyph = QStringLiteral("\u2261"), .color = g_buttonMenu, .label = tr("Menu") },
-        };
+        if (!selected || !selected->isRunning()) {
+            hints.push_back({ .glyph = QStringLiteral("A"), .color = g_buttonA, .label = tr("Play") });
+        }
+        hints.push_back({ .glyph = QStringLiteral("B"), .color = g_buttonB, .label = running ? tr("Stop game") : tr("Quit") });
+        hints.push_back({ .glyph = QStringLiteral("\u2261"), .color = g_buttonMenu, .label = tr("Menu") });
     }
     const double baseline = height() - (64 * u);
     double x = width() - (g_sideMargin * u);

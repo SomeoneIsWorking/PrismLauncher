@@ -20,3 +20,20 @@ cleanly at 84.7 s. The shelf came back and took no press after that. X gave the 
 of `Gamepad::Input` was stopped: Qt did not count the application as active.
 
 Expected: the shelf takes the pad as soon as the game has ended.
+
+## What is known
+
+- Not every time: in the next session on the same build the shelf took A 0.6 s after Cobblemon ended.
+- The stuck session is the only one seen where "Kill Minecraft?" was open while the launch went on. It was opened by a
+  second A, which no longer stops a game (issue 0015). Whether that question is the cause is not proven.
+- Not reproduced 2027-01-01 by a small Qt 6.10.3 program around the shipping `GamepadDialogs.cpp` in a headless
+  Gamescope: no question, question alone, progress dialogs under and over it, touches on the shelf, Esc before and
+  after the game took focus, and a game window that was unmapped, destroyed, outlived or dropped with its process.
+- Qt drops a returning focus when a modal window blocks the shelf (`QXcbWindow::doFocusIn`,
+  `relayFocusToModalWindow`).
+
+The log now says what reaches Qt: each "Gamepad: X focus in/out" with Qt's state, focus and modal window
+(`Gamepad::Window::nativeEvent`), and each "Gamepad: application" change (`Gamepad::Input`). The next stuck session's
+`PrismLauncher-0.log` tells a focus event that never came from one that Qt dropped.
+
+Way out of a stuck shelf without the power button: openSU's Guide menu, Close game.

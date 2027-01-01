@@ -37,6 +37,7 @@ void Input::applicationStateChanged(Qt::ApplicationState state)
     if (m_unfocusedTarget) {
         return;
     }
+    qInfo() << "Gamepad: application" << state;
     if (state == Qt::ApplicationActive) {
         // Presses made while the game had the pad belong to the game.
         int stickX = 0;
